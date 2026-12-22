@@ -142,7 +142,7 @@ details div{font-size:11px;opacity:.8;margin-top:8px}
   <div class="keys"><div><kbd>WASD</kbd>move</div><div><kbd>Mouse</kbd>look</div><div><kbd>Shift</kbd>sprint</div><div><kbd>C</kbd>stalk</div><div><kbd>Space</kbd>pounce</div><div><kbd>Click</kbd>bite</div><div><kbd>E</kbd>eat / drink (hold)</div><div><kbd>R</kbd>purr</div><div><kbd>M</kbd>map</div><div><kbd>U</kbd>upgrades</div><div><kbd>Esc</kbd>pause</div></div>
   <label class="row">Sounds <input type="range" id="vol" min="0" max="100" value="35"></label><label class="row">Music <input type="range" id="mus" min="0" max="100" value="60"></label>
   <div class="row"><button id="resume" class="big">Resume</button><button id="pmap">Map</button><button id="tomenu">Main menu</button></div></div></div>
-<div id="map" class="scr panel"><div class="box"><button class="x" id="mx">X</button><h2>The five lands</h2><canvas id="mapc" width="520" height="520"></canvas></div></div>
+<div id="map" class="scr panel"><div class="box"><button class="x" id="mx">X</button><h2>The lands</h2><canvas id="mapc" width="520" height="520"></canvas></div></div>
 <div id="ups" class="scr panel"><div class="box"><button class="x" id="ux">X</button><h2>Upgrades</h2><div id="upts"></div><div id="uplist"></div><button id="udone" class="big">Back to the hunt</button></div></div>
 <div id="dead" class="scr panel"><div class="box"><h2>Your cheetah fell</h2><p id="why"></p><p>Your level and hunts are kept.</p><button id="again" class="big">Back to the plains</button></div></div>
 <div id="win" class="scr panel"><div class="box"><button class="x" id="wx">X</button><h2>Ruler of the Savanna</h2><p>You hunted in all five lands. The savanna is yours.</p><button id="keep" class="big">Keep roaming</button></div></div>
@@ -4435,18 +4435,22 @@ const LANDS=[
   {id:'river',  name:'River Wetlands',  col:[.25,.35,.13], grass:[.42,.62,.22], goal:{sp:'flamingo',n:3}},
   {id:'desert', name:'Dry Desert',      col:[.70,.50,.28], grass:[.82,.70,.44], goal:{sp:'meerkat',n:3}},
   {id:'wood',   name:'Acacia Woodland', col:[.39,.35,.13], grass:[.62,.62,.24], goal:{sp:'zebra',n:2}},
+  {id:'legend', name:'Legend Battle Ground', col:[.34,.15,.08], grass:[.56,.34,.16], extra:['prideking','brutetusk']},
 ];
+const ARENA={x:-340,z:-340,r:105};    // the north-west corner
 // plains in the middle; north kopjes, east river, south desert, west woodland
 const CENTRES=[null,[0,-1],[1,0],[0,1],[-1,0]];
 function landWeights(x,z){
   const wx=x+(fbm(x*.008,z*.008)-.5)*90, wz=z+(fbm(x*.008+9,z*.008+9)-.5)*90;
-  const r=Math.hypot(wx,wz)||1, outer=smooth(140,230,r), w=[1-outer,0,0,0,0];
+  const r=Math.hypot(wx,wz)||1, outer=smooth(140,230,r), w=[1-outer,0,0,0,0,0];
   let sum=0;
   for(let i=1;i<5;i++){const d=(wx*CENTRES[i][0]+wz*CENTRES[i][1])/r;w[i]=Math.pow(Math.max(0,d),6);sum+=w[i]}
   for(let i=1;i<5;i++)w[i]=w[i]/(sum||1)*outer;
+  const k=1-smooth(ARENA.r-20,ARENA.r+25,Math.hypot(wx-ARENA.x,wz-ARENA.z));
+  if(k>0){for(let i=0;i<5;i++)w[i]*=1-k;w[5]=k}
   return w;
 }
-function landAt(x,z){const w=landWeights(x,z);let b=0;for(let i=1;i<5;i++)if(w[i]>w[b])b=i;return b}
+function landAt(x,z){const w=landWeights(x,z);let b=0;for(let i=1;i<6;i++)if(w[i]>w[b])b=i;return b}
 
 // water: a river through the wetland and a few drinking holes (water surface is y=0)
 const HOLES=[{x:55,z:40,r:26},{x:-330,z:90,r:30},{x:60,z:-300,r:20},{x:-70,z:340,r:22},{x:330,z:110,r:55},{x:380,z:-90,r:40}];
@@ -4459,7 +4463,7 @@ function wetness(x,z){
 }
 function rawHeight(x,z){
   const w=landWeights(x,z);
-  let h=3.1+(fbm(x*.006,z*.006)-.5)*5.5*(1-w[2]*.8);
+  let h=3.1+(fbm(x*.006,z*.006)-.5)*5.5*(1-w[2]*.8)*(1-w[5]*.8);
   h+=w[1]*(Math.pow(vnoise(x*.022+3,z*.022+7),3)*13);                 // rocky hills
   h+=w[3]*(Math.sin(x*.035+fbm(x*.01,z*.01)*7)*1.6+1);                // dunes
   h+=smooth(WORLD-60,WORLD+60,Math.max(Math.abs(x),Math.abs(z)))*26;  // rim of hills
@@ -5636,11 +5640,11 @@ function buildGround(){
   const c=new THREE.Color();
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=(j*n+i)*3,x=G0+i*GS,z=G0+j*GS,h=HG[j*n+i],w=landWeights(x,z),wet=wetness(x,z);
     pos[k]=x;pos[k+1]=h;pos[k+2]=z;
-    let r=0,g=0,b=0;for(let l=0;l<5;l++){r+=LANDS[l].col[0]*w[l];g+=LANDS[l].col[1]*w[l];b+=LANDS[l].col[2]*w[l]}
+    let r=0,g=0,b=0;for(let l=0;l<LANDS.length;l++){r+=LANDS[l].col[0]*w[l];g+=LANDS[l].col[1]*w[l];b+=LANDS[l].col[2]*w[l]}
     const v=.82+fbm(x*.05,z*.05)*.36;c.setRGB(r*v,g*v,b*v);
     const mud=smooth(.25,.8,wet);c.lerp(new THREE.Color(.30,.22,.13),mud*.85).convertSRGBToLinear();
     col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;
-    mix[k]=clamp(w[3]+mud+w[1]*.5+smooth(.62,.75,vnoise(x*.03,z*.03))*.6,0,1);   // bare earth
+    mix[k]=clamp(w[3]+mud+w[1]*.5+w[5]*.8+smooth(.62,.75,vnoise(x*.03,z*.03))*.6,0,1);   // bare earth
     mix[k+1]=clamp(w[2]+w[4]*.3,0,1);                                             // green grass
     mix[k+2]=clamp(w[1]*smooth(4,9,h),0,1);}                                      // rock
   for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const a=j*n+i;idx.push(a,a+n,a+1,a+n,a+n+1,a+1)}
@@ -5718,11 +5722,14 @@ function buildPlants(){
     [['fig',190,.8,1.5,.5],['bush',280,.8,1.6,0],['flower',420,.7,1.3,0]],
     [['Rock_1',150,.6,3,.6],['snag',45,.7,1.2,.3],['baobab',9,.6,.85,1.8],['drybush',170,.5,1,0]],
     [['acacia',300,.8,1.45,.45],['baobab',22,.9,1.4,1.8],['fig',40,.7,1.1,.5],['bush',260,.6,1.3,0],['flower',160,.6,1,0]],
+    [['snag',16,.9,1.5,.3],['Rock_1',30,.5,1.6,0],['drybush',30,.6,1.1,0],['WoodLog',10,1,1.8,0]],
   ];
   PLAN.forEach((list,land)=>{for(const [n,count,a,b,trunk] of list){let got=0,tries=0;
     while(got<count&&tries++<count*40){const x=rr(-WORLD,WORLD),z=rr(-WORLD,WORLD);
       if(landAt(x,z)!==land||wetness(x,z)>.15||Math.hypot(x,z)<14)continue;
       const s=rr(a,b);put(FLORA[n]||n==='drybush'?n+((rnd()*VARIANTS)|0):n,x,z,s);if(trunk)addSolid(x,z,trunk*s);got++}}});
+  // a ring of great boulders walls in the battle ground, with four ways in
+  for(let i=0;i<56;i++){const a=i/56*TAU;if((i+2)%14<4)continue;const x=ARENA.x+Math.cos(a)*(ARENA.r+4)+rr(-3,3),z=ARENA.z+Math.sin(a)*(ARENA.r+4)+rr(-3,3),s=rr(2.6,5);put(i%2?'Rock_3':'Rock_5',x,z,s);addSolid(x,z,.85*s)}
   for(const h of HOLES){for(let i=0;i<10;i++){const a=rnd()*TAU,d=rnd()*h.r*.6,x=h.x+Math.cos(a)*d,z=h.z+Math.sin(a)*d;
     if(H(x,z)<-.6)(S.Lilypad||(S.Lilypad=[])).push({x,z,y:.02,s:rr(.6,1.1),r:rnd()*TAU})}
     for(let i=0;i<h.r*3;i++){const a=rnd()*TAU,d=h.r*rr(.85,1.3),x=h.x+Math.cos(a)*d,z=h.z+Math.sin(a)*d,y=H(x,z);
@@ -5760,7 +5767,7 @@ function updateGrass(p){
     const h1=hash(i,j),h2=hash(j+57,i-13),x=(i+h1)*G,z=(j+h2)*G,d=Math.hypot(x-p.x,z-p.z);if(d>R)continue;
     const y=H(x,z);if(y<.2)continue;
     const l=landAt(x,z),tall=tallAt(x,z)&&l!==3,h3=hash(i*3+1,j*7+5);
-    if(l===3&&h3<.9)continue;if(l===1&&h3<.45)continue;
+    if(l===3&&h3<.9)continue;if((l===1||l===5)&&h3<.45)continue;
     const set=0,g=grassSets[0];
     if(count[set]>=g.max)continue;
     const fade=1-smooth(R*.7,R,d),s=(tall?1.15+h3*.45:.35+h3*.45)*fade;
@@ -5952,6 +5959,9 @@ const SP={
   hyena   :{name:'Spotted Hyena',hp:190,walk:1.2,run:14,food:60,xp:130,beh:'hunter',see:24,r:.65,dmg:13,snd:'b_Squeal',steals:true},
   leopard :{name:'Leopard',  hp:230, walk:1.4,run:16,food:70, xp:180,beh:'hunter',see:24, r:.7, dmg:18, snd:'leopard'},
   lion    :{name:'Lion',    hp:320, walk:1.5,run:15,food:80, xp:220,beh:'hunter',see:30, r:1,  dmg:21, snd:'lion'},
+  // the two kings of the Legend Battle Ground: the lion's and elephant's own bodies, older, bigger and far worse
+  prideking:{model:'lion',name:'Pride King',hp:2200,walk:1.3,run:15,food:100,xp:1500,beh:'hunter',see:42,r:1.2,dmg:44,snd:'lion',size:1.34,tint:[.74,.66,.6]},
+  brutetusk:{model:'elephant',name:'Brute Tusk',hp:5200,walk:1.0,run:7,food:100,xp:2200,beh:'giant',see:30,r:2.3,dmg:75,snd:'elephant',walkRef:1.4,runRef:5,run_:4,size:1.28,tint:[.62,.56,.52]},
   croc    :{name:'Crocodile',hp:300,walk:.5, run:7, food:70, xp:180,beh:'ambush',see:10, walkRef:.8, r:1.1,dmg:28, snd:'croc'},
   snake   :{name:'Snake',   hp:20,  walk:.3, run:1, food:8,  xp:10, beh:'snake', see:6,  r:.3, dmg:7,  snd:'hiss'},
   elephant:{name:'Elephant',hp:1600,walk:1.4,run:9, food:100,xp:400,beh:'giant', see:22, r:1.9,dmg:40, snd:'elephant', walkRef:1.4, runRef:5, run_:4},
@@ -5965,11 +5975,16 @@ const POP=[
   {flamingo:18,croc:6,hippo:5,gazelle:4,buffalo:3},
   {meerkat:18,snake:5,rhino:2,gazelle:4,warthog:3},
   {wildebeest:8,zebra:12,giraffe:5,elephant:5,monkey:4,lion:1,buffalo:4,warthog:4,leopard:2,hyena:3},
+  {prideking:1,brutetusk:1,lion:4,elephant:3,rhino:3,hippo:3,buffalo:5,hyena:6},
 ];
 const animals=[], respawns=[], birds=[];
 
 function findSpot(land,type,awayFrom){
   const b=SP[type].beh;
+  if(land===5){          // inside the ring, the kings near the middle
+    for(let t=0;t<300;t++){const R=(SP[type].model?30:ARENA.r-18)*Math.sqrt(rnd()),a=rnd()*TAU,x=ARENA.x+Math.cos(a)*R,z=ARENA.z+Math.sin(a)*R;
+      if(wetness(x,z)<.1&&(!awayFrom||Math.hypot(x-awayFrom.x,z-awayFrom.z)>45))return[x,z]}
+    return[ARENA.x,ARENA.z]}
   if(b==='bird'||b==='ambush'||type==='hippo'){
     const holes=HOLES.filter(h=>landAt(h.x,h.z)===land);
     for(let t=0;t<200;t++){let x,z;
@@ -5983,14 +5998,20 @@ function findSpot(land,type,awayFrom){
     if(awayFrom&&Math.hypot(x-awayFrom.x,z-awayFrom.z)<90)continue;return[x,z]}
   return[rr(-60,60),rr(-60,60)];
 }
+// nearly everything in the battle ground is born with a trait, and its name does not give it away
+const legendTrait=()=>{const r=Math.random();return r<.45?'scarred':r<.8?'buff':r<.86?'albino':null};
 function makeAnimal(type,land,x,z,trait){
-  if(trait===undefined)trait=rollTrait();
-  const T=TRAITS[trait],base=SP[type];
-  const S=T?Object.assign({},base,{name:T.name+' '+base.name,hp:Math.round(base.hp*T.hp),dmg:base.dmg?base.dmg*T.dmg:base.dmg}):base;
+  const base=SP[type],boss=base.model?type:null;if(boss)type=base.model;
+  if(boss)trait='scarred';else if(trait===undefined)trait=land===5?legendTrait():rollTrait();
+  const T=boss?null:TRAITS[trait];
+  const S=T?Object.assign({},base,{name:(land===5?'':T.name+' ')+base.name,hp:Math.round(base.hp*T.hp),dmg:base.dmg?base.dmg*T.dmg:base.dmg}):base;
   const obj=creature(type);
   obj.traverse(o=>{if(o.isMesh)o.castShadow=true});
-  const k=rr(.9,1.1)*(T?T.size:1);obj.scale.setScalar(k);if(T)dressTrait(obj,type,trait);scene.add(obj);
-  const a={type,trait,S,land,obj,x,z,hx:x,hz:z,yaw:rnd()*TAU,speed:0,hp:S.hp,state:'idle',t:rr(0,4),cool:0,atk:0,voice:rr(8,70),meat:S.food,dead:0,y:H(x,z),fly:0,size:k};
+  const k=boss?base.size:rr(.9,1.1)*(T?T.size:1);obj.scale.setScalar(k);if(trait)dressTrait(obj,type,trait);
+  if(base.tint)obj.traverse(o=>{if(!o.isMesh||Array.isArray(o.material))return;const m=o.material,c=m.clone();    // an old hide: darker and dulled
+    c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.color.multiply(new THREE.Color(...base.tint));o.material=c});
+  scene.add(obj);
+  const a={type,boss,trait,S,land,obj,x,z,hx:x,hz:z,yaw:rnd()*TAU,speed:0,hp:S.hp,state:'idle',t:rr(0,4),cool:0,atk:0,voice:rr(8,70),meat:S.food,dead:0,y:H(x,z),fly:0,size:k};
   animals.push(a);return a;
 }
 function spawnAll(){
@@ -6080,7 +6101,7 @@ function updateAnimals(dt,P,night){
     if(a.dead){
       a.dead+=dt;a.t-=dt;
       if(a.body){simRagdoll(a.body,dt,P);const c=a.body.P[0].p;a.x=a.body.P[a.body.core.length?a.body.core[a.body.core.length-1]:0].p.x;a.z=a.body.P[a.body.core.length?a.body.core[a.body.core.length-1]:0].p.z}
-      if(a.t<=0||a.meat<=0){scene.remove(o);if(a.wings)scene.remove(a.wings);animals.splice(i,1);respawns.push({type:a.type,land:a.land,t:45})}
+      if(a.t<=0||a.meat<=0){scene.remove(o);if(a.wings)scene.remove(a.wings);animals.splice(i,1);respawns.push({type:a.boss||a.type,land:a.land,t:a.boss?300:45})}
       continue;
     }
     if(a.hurt>0)a.hurt-=dt;if(a.shown>0)a.shown-=dt;
@@ -6125,7 +6146,7 @@ function updateAnimals(dt,P,night){
       if(a.state!=='chase'&&!busy&&d<notice*(meal?.4:1)&&!P.safe){a.state='chase';a.t=9;voiceOf(a,1,120)}
       if(a.state==='chase'){
         face(a,dx,dz,dt,2.6);target=gap>.6?S.run:0;
-        if(gap<1.2&&a.cool<=0){a.cool=1.6;a.atk=.6;damagePlayer(S.dmg,'A '+S.name.toLowerCase()+' got you');voiceOf(a,.8,60)}
+        if(gap<1.2&&a.cool<=0){a.cool=1.6;a.atk=.6;damagePlayer(S.dmg,a.boss?'The '+S.name+' got you':'A '+S.name.toLowerCase()+' got you');voiceOf(a,.8,60)}
         if(a.t<=0||d>55||P.safe){a.state='idle';a.t=4}
       }else if(meal){
         const mx=meal.x-a.x,mz=meal.z-a.z,md=Math.hypot(mx,mz);face(a,mx,mz,dt,2);
@@ -6136,7 +6157,7 @@ function updateAnimals(dt,P,night){
       if(a.state!=='chase'&&d<9*Math.max(.55,stealth)){a.state='chase';a.t=5;voiceOf(a,1,90)}
       if(a.state==='warn'){face(a,dx,dz,dt,1.5);if(a.t<=0){a.state='idle';a.t=3}}
       else if(a.state==='chase'){face(a,dx,dz,dt,1.4);target=gap>.3?S.run:0;
-        if(gap<.8&&a.cool<=0){a.cool=2;a.atk=.6;damagePlayer(S.dmg,'The '+S.name.toLowerCase()+' hit you');P.shove=a.yaw}
+        if(gap<.8&&a.cool<=0){a.cool=2;a.atk=.6;damagePlayer(S.dmg,'The '+(a.boss?S.name:S.name.toLowerCase())+' hit you');P.shove=a.yaw}
         if(a.t<=0||d>30){a.state='idle';a.t=5}}
       else wander();
     }else if(S.beh==='ambush'){
@@ -6195,10 +6216,10 @@ function updateTags(P){
     tagV.set(a.x,(a.dead?H(a.x,a.z)+tall*.6:a.y+tall*(a.type==='giraffe'||a.type==='meerkat'||a.type==='snake'?1.08:1.2))+.2,a.z).project(camera);
     if(tagV.z>1||Math.abs(tagV.x)>1.05||Math.abs(tagV.y)>1.05)continue;
     let t=tagPool[n];if(!t){t=document.createElement('div');t.innerHTML='<b></b><i class="shine"><s></s><u></u></i><small></small>';box.appendChild(t);tagPool[n]=t}
-    const big=a.S.r>=1||!!a.trait,cls='tag'+(big?' big':'');if(t.className!==cls)t.className=cls;
+    const big=a.S.r>=1||!!a.trait||!!a.boss,cls='tag'+(big?' big':'');if(t.className!==cls)t.className=cls;
     const [name,track,num]=t.children,[lag,fill]=track.children;
     const label=a.S.name+(a.dead?' (food)':'');if(name.textContent!==label)name.textContent=label;
-    name.style.color=a.trait?TRAITS[a.trait].tag:a.dead?'#ffe2a0':a.S.beh==='prey'||a.S.beh==='bird'?'#d6ffb0':a.S.beh==='kicker'?'#ffdc9a':'#ffb0a4';
+    name.style.color=a.boss?'#ffd45a':a.trait&&a.land!==5?TRAITS[a.trait].tag:a.dead?'#ffe2a0':a.S.beh==='prey'||a.S.beh==='bird'?'#d6ffb0':a.S.beh==='kicker'?'#ffdc9a':'#ffb0a4';
     const info=a.dead?Math.ceil(a.meat)+' meat':Math.ceil(a.hp)+' / '+Math.round(a.S.hp)+(a.hp<a.S.hp&&!(a.calm>0)?' \u2191':'');if(num.textContent!==info)num.textContent=info;
     track.classList.toggle('meat',!!a.dead);
     const w=clamp((a.dead?a.meat/a.S.food:a.hp/a.S.hp)*100,0,100)+'%';
@@ -6291,12 +6312,12 @@ function damagePlayer(n,why){if(P.dead||mode!=='play')return;P.hp-=n;P.hitFlash=
 
 function gainXP(n){P.xp+=n;while(P.xp>=xpNeed(P.level)&&P.level<30){P.xp-=xpNeed(P.level);P.level++;P.hp=stats().hp;P.sta=stats().sta;play('levelup',.7);say('Level '+P.level+': upgrade point ready, press U',3.5)}}
 function onKill(a){
-  P.kills[a.type]=(P.kills[a.type]||0)+1;
+  const who=a.boss||a.type;P.kills[who]=(P.kills[who]||0)+1;
   gainXP(a.S.xp);
-  const l=LANDS.find(l=>l.goal.sp===a.type);
+  const l=LANDS.find(l=>l.goal&&l.goal.sp===a.type);
   if(l){const n=P.kills[a.type];if(n<=l.goal.n)say(l.name+': '+n+' of '+l.goal.n+' caught. Hold E to eat.',3.5);else say('Caught a '+a.S.name.toLowerCase()+'. Hold E to eat.',2.5)}
   else say('You beat the '+a.S.name.toLowerCase()+'!',3);
-  if(!P.won&&LANDS.every(l=>(P.kills[l.goal.sp]||0)>=l.goal.n)){P.won=true;showWin()}
+  if(!P.won&&LANDS.every(l=>!l.goal||(P.kills[l.goal.sp]||0)>=l.goal.n)){P.won=true;showWin()}
   save();
 }
 function bite(){
@@ -6432,7 +6453,9 @@ function updateHUD(dt){
   const pts=upPoints(),ub=$('ubtn'),ut=pts>0?'Upgrade (U) '+pts:'Upgrade (U)';if(ub.textContent!==ut){ub.textContent=ut;ub.classList.toggle('ready',pts>0)}
   $('lvl').textContent='Level '+P.level;$('xpt').textContent=Math.floor(P.xp)+' / '+xpNeed(P.level)+' XP';
   const l=landAt(P.x,P.z);$('land').textContent=LANDS[l].name;
-  const g=LANDS.map((L,i)=>{const n=Math.min(P.kills[L.goal.sp]||0,L.goal.n),done=n>=L.goal.n;
+  const g=LANDS.map((L,i)=>{if(L.extra){const k=L.extra.filter(t=>P.kills[t]).length,done=k===2;
+      return '<li class="'+(done?'done ':'')+(i===l?'here':'')+'"><p><span>'+L.name+'</span><em>'+(done?'\u2713 ':'')+k+'/2 kings</em></p><div class="track"><i style="width:'+k*50+'%"></i></div></li>'}
+    const n=Math.min(P.kills[L.goal.sp]||0,L.goal.n),done=n>=L.goal.n;
     return '<li class="'+(done?'done ':'')+(i===l?'here':'')+'"><p><span>'+L.name+'</span><em>'+(done?'\u2713 ':'')+n+'/'+L.goal.n+' '+SP[L.goal.sp].name.toLowerCase()+'</em></p><div class="track"><i style="width:'+n/L.goal.n*100+'%"></i></div></li>'}).join('');
   if($('goals').dataset.v!==g){$('goals').innerHTML=g;$('goals').dataset.v=g}
   $('prompt').textContent=prompt;
@@ -6451,7 +6474,7 @@ function drawRadar(){
   g.fillStyle='rgba(70,150,200,.5)';for(let dx=-range;dx<=range;dx+=8)for(let dz=-range;dz<=range;dz+=8)if(H(P.x+dx,P.z+dz)<0){const [a,b]=pt(P.x+dx,P.z+dz);g.fillRect(a-3,b-3,7,7)}
   for(const a of animals){if(Math.hypot(a.x-P.x,a.z-P.z)>range)continue;const [x,y]=pt(a.x,a.z),b=a.S.beh;
     g.fillStyle=a.dead?'#fff':b==='prey'||b==='bird'?'#9be35a':b==='kicker'?'#f2c14e':'#f0553f';
-    g.beginPath();g.arc(x,y,b==='giant'?4.5:3,0,TAU);g.fill()}
+    g.beginPath();g.arc(x,y,a.boss?6:b==='giant'?4.5:3,0,TAU);g.fill();if(a.boss&&!a.dead){g.strokeStyle='#ffd47a';g.lineWidth=2;g.stroke()}}
   g.fillStyle='#fff';g.beginPath();const d=P.yaw-camYaw,tri=(a,r)=>[R-Math.sin(d+a)*r,R-Math.cos(d+a)*r];
   g.moveTo(...tri(0,8));g.lineTo(...tri(2.5,6));g.lineTo(...tri(-2.5,6));g.fill();
   g.font='bold 13px Georgia';g.fillStyle='#ffd47a';g.textAlign='center';g.textBaseline='middle';g.fillText('N',R+Math.sin(camYaw-PI)*(R-11),R-Math.cos(camYaw-PI)*(R-11));g.restore();
@@ -6461,12 +6484,12 @@ function drawMap(){
   const c=$('mapc'),g=c.getContext('2d'),N=c.width,sc=N/(WORLD*2);
   if(!mapImg){mapImg=g.createImageData(N,N);
     for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i/sc-WORLD,z=j/sc-WORLD,w=landWeights(x,z),k=(j*N+i)*4;let col=[0,0,0];
-      for(let l=0;l<5;l++)for(let q=0;q<3;q++)col[q]+=LANDS[l].col[q]*w[l];
+      for(let l=0;l<LANDS.length;l++)for(let q=0;q<3;q++)col[q]+=LANDS[l].col[q]*w[l];
       const wet=H(x,z)<0,sh=1+clamp((H(x,z)-H(x-7,z-7))*.09,-.3,.3);
       mapImg.data.set(wet?[60,130,180,255]:[col[0]*255*sh,col[1]*255*sh,col[2]*255*sh,255],k)}}
   g.putImageData(mapImg,0,0);
   g.font='bold 15px Georgia';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';g.fillStyle='#fff';
-  [[0,0],[0,-400],[420,0],[0,420],[-400,0]].forEach(([x,z],i)=>{const a=(x+WORLD)*sc,b=(z+WORLD)*sc;g.strokeText(LANDS[i].name,a,b);g.fillText(LANDS[i].name,a,b)});
+  [[0,0],[0,-400],[420,0],[0,420],[-400,0],[ARENA.x,ARENA.z]].forEach(([x,z],i)=>{const a=(x+WORLD)*sc,b=(z+WORLD)*sc;g.strokeText(LANDS[i].name,a,b);g.fillText(LANDS[i].name,a,b)});
   g.fillStyle='#ff3b2f';g.beginPath();g.arc((P.x+WORLD)*sc,(P.z+WORLD)*sc,6,0,TAU);g.fill();g.stroke();
 }
 
@@ -6483,7 +6506,7 @@ function revive(keep){
   P.still=0;
   Object.assign(P,{dead:false,hp:stats().hp,sta:stats().sta,food:80,water:80,speed:0,poison:0,jump:0});
   camYaw=P.yaw=PI;
-  for(const a of animals)if(!a.dead&&(a.S.beh==='hunter'||a.S.beh==='giant')){a.state='idle';a.t=3;if(Math.hypot(a.x-P.x,a.z-P.z)<50){const [x,z]=findSpot(a.land,a.type,P);a.x=x;a.z=z;a.hx=x;a.hz=z}}
+  for(const a of animals)if(!a.dead&&(a.S.beh==='hunter'||a.S.beh==='giant')){a.state='idle';a.t=3;if(Math.hypot(a.x-P.x,a.z-P.z)<50){const [x,z]=findSpot(a.land,a.boss||a.type,P);a.x=x;a.z=z;a.hx=x;a.hz=z}}
   setMode('play');
 }
 

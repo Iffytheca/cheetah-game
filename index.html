@@ -80,6 +80,16 @@ details div{font-size:11px;opacity:.8;margin-top:8px}
 #radar{position:absolute;right:14px;top:14px;width:170px;height:170px;border:3px solid #e3b252;border-radius:50%;box-shadow:0 0 0 2px #2a1703,0 10px 26px rgba(0,0,0,.5),inset 0 0 22px rgba(0,0,0,.6)}
 #corner{position:absolute;right:14px;top:196px;width:170px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:auto}#ubtn{width:100%}#corner #ubtn.ready{background:linear-gradient(#e59c25,#9a600b);border-color:var(--gold);font-weight:700;animation:ready 1.4s ease-in-out infinite}
 @keyframes ready{50%{box-shadow:0 0 14px 2px rgba(255,200,80,.8)}}
+#corner #dbtn{width:100%}#corner #dbtn.ready{background:linear-gradient(#e5432f,#8f170c);border-color:var(--gold);font-weight:700;animation:ready 1.4s ease-in-out infinite}
+#boosts{position:absolute;left:50%;transform:translateX(-50%);top:58px;display:flex;gap:6px;white-space:nowrap}#boosts span{font-size:12px;font-weight:700;background:var(--panel);border:1px solid;border-radius:99px;padding:3px 10px;font-variant-numeric:tabular-nums}
+#daily .box{width:min(820px,96vw);max-width:96vw;gap:11px}#ddays{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;width:100%}
+.day{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.3);opacity:.75}
+.day em{font-style:normal;font-size:11px;color:var(--gold)}.day svg{width:40px;height:34px}.day b{font-size:12px}.day span{font-size:10px;opacity:.8;line-height:1.3}
+.day.had{opacity:.4}.day.had em:after{content:" \2713";color:#9be35a}.day.legend{border-color:var(--gold);background:linear-gradient(rgba(160,108,20,.55),rgba(60,30,4,.5))}
+.day.now{opacity:1;border:2px solid var(--gold);animation:ready 1.4s ease-in-out infinite}.day.now svg{animation:beat .9s ease-in-out infinite}
+#dclaim:disabled{opacity:.55;cursor:default}
+#dhunts{list-style:none;width:min(420px,100%);font-size:13px;display:flex;flex-direction:column;gap:8px}#dhunts p{display:flex;justify-content:space-between;gap:12px;margin-bottom:3px}#dhunts em{font-style:normal;white-space:pre}#dhunts .track i{background:linear-gradient(#ffd47a,#d18a14)}#dhunts .done em{color:#9be35a}#dhunts .done .track i{background:#9be35a}
+@media(max-width:700px){#ddays{grid-template-columns:repeat(4,1fr)}}
 #uplist{display:flex;flex-direction:column;gap:7px;width:min(380px,84vw)}#uplist button{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;padding:8px 12px}#uplist button:disabled{opacity:.6;cursor:default}#uplist button:disabled:hover{background:rgba(60,42,14,.85);border-color:var(--line)}#uplist b{display:block}#uplist span{font-size:12px;opacity:.75}#uplist i{display:flex;gap:3px;flex:none}#uplist u{width:9px;height:16px;border-radius:2px;background:rgba(255,255,255,.14);text-decoration:none}#uplist u.on{background:#ffd47a}
 .tag i.shine{margin:0}
 #opts label{width:100%;justify-content:space-between}#opts input[type=range]{width:180px}#corner button{padding:5px 10px;font-size:12px;white-space:nowrap;background:var(--panel)}
@@ -116,16 +126,16 @@ details div{font-size:11px;opacity:.8;margin-top:8px}
   <div class="row"><button id="cont" class="big">Continue</button><button id="new" class="big">New game</button></div>
   <div class="row" id="opts"><label class="row">Sounds <input type="range" id="vol2" min="0" max="100" value="35"></label><label class="row">Music <input type="range" id="mus2" min="0" max="100" value="60"></label>
   <label class="row"><input type="checkbox" id="low"> Low graphics</label></div>
-  <details><summary>How to play</summary><div>Hunt what each land asks for. Stalk in tall grass, sprint, then pounce. Watch your food, water and stamina.</div><div><div class="keys"><div><kbd>WASD</kbd>move</div><div><kbd>Mouse</kbd>look</div><div><kbd>Shift</kbd>sprint</div><div><kbd>C</kbd>stalk</div><div><kbd>Space</kbd>pounce</div><div><kbd>Click</kbd>bite (some hits are critical)</div><div><kbd>E</kbd>eat / drink (hold)</div><div><kbd>R</kbd>purr</div><div><kbd>M</kbd>map</div><div><kbd>U</kbd>upgrades</div><div><kbd>Esc</kbd>pause</div></div></div></details>
+  <details><summary>How to play</summary><div>Hunt what each land asks for. Stalk in tall grass, sprint, then pounce. Watch your food, water and stamina.</div><div><div class="keys"><div><kbd>WASD</kbd>move</div><div><kbd>Mouse</kbd>look</div><div><kbd>Shift</kbd>sprint</div><div><kbd>C</kbd>stalk</div><div><kbd>Space</kbd>pounce</div><div><kbd>Click</kbd>bite (some hits are critical)</div><div><kbd>E</kbd>eat / drink (hold)</div><div><kbd>R</kbd>purr</div><div><kbd>M</kbd>map</div><div><kbd>U</kbd>upgrades</div><div><kbd>G</kbd>daily reward</div><div><kbd>Esc</kbd>pause</div></div></div></details>
   <details><summary>Credits</summary><div>3D models via Sketchfab / Objaverse: Cheetah, Gazelle, Warthog, Wildebeest, Hippo by hendrikReyneke; Rhino by Yapoco; Giraffe by Kapi777; Monkey by animated3d.us; Meerkat by nebulousflynn; Flamingo by muppe5; Cobra by shriansh.goel; Eagle by Asim3d; Crocodile by planeta-elefante; walk motion from opiats and GremorySaiyan (CC BY 4.0). Leopard by hendrikReyneke (CC BY 4.0). Spotted Hyena, Zebra by Kapi777, Elephant by Nyilonelycompany, Buffalo by WildMesh 3D (CC BY-NC 4.0)</div></details>
 </div></div>
 <div id="hud" class="scr">
   <div id="flash"></div>
   <div id="tags"></div>
   <div id="top" class="hp"><div id="land"></div><div id="lvrow"><span id="lvl"></span><span id="xpt"></span></div><div class="track"><i id="bxp"></i></div><ul id="goals"></ul></div>
-  <div id="hide"></div>
+  <div id="hide"></div><div id="boosts"></div>
   <canvas id="radar" width="170" height="170"></canvas>
-  <div id="corner"><button id="ubtn">Upgrade (U)</button><button id="mbtn">Map (M)</button><button id="pbtn">Menu (Esc)</button></div>
+  <div id="corner"><button id="ubtn">Upgrade (U)</button><button id="dbtn">Daily reward (G)</button><button id="mbtn">Map (M)</button><button id="pbtn">Menu (Esc)</button></div>
   <div id="help" class="hp"><div><kbd>Shift</kbd>sprint</div><div><kbd>C</kbd>stalk</div><div><kbd>Space</kbd>pounce</div><div><kbd>Click</kbd>bite</div><div><kbd>E</kbd>eat / drink</div><div><kbd>R</kbd>purr</div></div>
   <div id="msg"></div><div id="prompt"></div>
   <div id="bars" class="hp">
@@ -144,6 +154,7 @@ details div{font-size:11px;opacity:.8;margin-top:8px}
   <div class="row"><button id="resume" class="big">Resume</button><button id="pmap">Map</button><button id="tomenu">Main menu</button></div></div></div>
 <div id="map" class="scr panel"><div class="box"><button class="x" id="mx">X</button><h2>The lands</h2><canvas id="mapc" width="520" height="520"></canvas></div></div>
 <div id="ups" class="scr panel"><div class="box"><button class="x" id="ux">X</button><h2>Upgrades</h2><div id="upts"></div><div id="uplist"></div><button id="udone" class="big">Back to the hunt</button></div></div>
+<div id="daily" class="scr panel"><div class="box"><button class="x" id="dx">X</button><h2>Daily rewards</h2><div id="dstreak"></div><div id="ddays"></div><button id="dclaim" class="big">Open today's chest</button><div class="lab">Today's hunts (all three: 1 upgrade point)</div><ul id="dhunts"></ul><button id="dback">Back to the hunt</button></div></div>
 <div id="dead" class="scr panel"><div class="box"><h2>Your cheetah fell</h2><p id="why"></p><p>Your level and hunts are kept.</p><button id="again" class="big">Back to the plains</button></div></div>
 <div id="win" class="scr panel"><div class="box"><button class="x" id="wx">X</button><h2>Ruler of the Savanna</h2><p>You hunted in all five lands. The savanna is yours.</p><button id="keep" class="big">Keep roaming</button></div></div>
 
@@ -6302,17 +6313,17 @@ const xpNeed=l=>60+l*45;
 const UPS=[['bite','Fangs','Bite hits 12% harder'],['run','Speed','Sprint 5% faster'],['sta','Endurance','15% more stamina, refills faster'],
   ['hp','Toughness','15% more health'],['sneak','Silent paws','Animals notice you 8% less'],['heal','Recovery','Health comes back 60% faster']];
 const up=k=>(P.up&&P.up[k])||0;
-const upPoints=()=>P.level-UPS.reduce((n,u)=>n+up(u[0]),0);
+const upPoints=()=>P.level+(P.bonus||0)-UPS.reduce((n,u)=>n+up(u[0]),0);
 function buyUp(k){if(upPoints()<1||up(k)>=5)return false;const before=stats();P.up[k]=up(k)+1;const after=stats();P.hp+=after.hp-before.hp;P.sta+=after.sta-before.sta;play('levelup',.45,1.4);save();return true}
 const stats=()=>({hp:Math.round((100+(P.level-1)*12)*(1+.15*up('hp'))),sta:Math.round((100+(P.level-1)*7)*(1+.15*up('sta'))),
   run:(26+(P.level-1)*.35)*(1+.05*up('run')),dmg:(30+(P.level-1)*5)*(1+.12*up('bite'))});
 
-function damagePlayer(n,why){if(P.dead||mode!=='play')return;P.hp-=n;P.hitFlash=1;say(why,2);play('punch'+(1+(Math.random()*3|0)),.8);play('leopard',.35,1.25);
+function damagePlayer(n,why){if(P.dead||mode!=='play')return;if(boosted('hide'))n*=.5;P.hp-=n;P.hitFlash=1;say(why,2);play('punch'+(1+(Math.random()*3|0)),.8);play('leopard',.35,1.25);
   if(P.hp<=0){P.hp=0;P.dead=true;showDeath(why)}}
 
-function gainXP(n){P.xp+=n;while(P.xp>=xpNeed(P.level)&&P.level<30){P.xp-=xpNeed(P.level);P.level++;P.hp=stats().hp;P.sta=stats().sta;play('levelup',.7);say('Level '+P.level+': upgrade point ready, press U',3.5)}}
+function gainXP(n){if(boosted('xp'))n*=2;P.xp+=n;while(P.xp>=xpNeed(P.level)&&P.level<30){P.xp-=xpNeed(P.level);P.level++;P.hp=stats().hp;P.sta=stats().sta;play('levelup',.7);say('Level '+P.level+': upgrade point ready, press U',3.5)}}
 function onKill(a){
-  const who=a.boss||a.type;P.kills[who]=(P.kills[who]||0)+1;
+  const who=a.boss||a.type;dailyKill(a);P.kills[who]=(P.kills[who]||0)+1;
   gainXP(a.S.xp);
   const l=LANDS.find(l=>l.goal&&l.goal.sp===a.type);
   if(l){const n=P.kills[a.type];if(n<=l.goal.n)say(l.name+': '+n+' of '+l.goal.n+' caught. Hold E to eat.',3.5);else say('Caught a '+a.S.name.toLowerCase()+'. Hold E to eat.',2.5)}
@@ -6328,7 +6339,7 @@ function bite(){
   for(const a of animals){if(a.dead||a.fly>.25)continue;const dx=a.x-P.x,dz=a.z-P.z,d=Math.hypot(dx,dz);
     let ang=Math.atan2(dx,dz)-P.yaw;ang=Math.atan2(Math.sin(ang),Math.cos(ang));
     if(gapTo(a)<1.4+(fast?.9:0)&&Math.abs(ang)<1.3&&d<bd){best=a;bd=d}}
-  if(best){const crit=Math.random()<CRIT.chance,dmg=stats().dmg*(fast?2.6:1)*(crit?CRIT.mult:1);play('punch2',.7,.9);
+  if(best){const crit=Math.random()<(boosted('claw')?.4:CRIT.chance),dmg=stats().dmg*(fast?2.6:1)*(crit?CRIT.mult:1);play('punch2',.7,.9);
     if(crit){play('punch3',.9,.7);showCrit(best,Math.round(dmg))}const power=fast?Math.max(7,P.speed*.7):3.5;
     hurtAnimal(best,dmg,V(Math.sin(P.yaw)*power,0,Math.cos(P.yaw)*power));if(best.dead)onKill(best)}
 }
@@ -6424,7 +6435,7 @@ function updateCamera(dt){
   camera.position.set(x,y,z);camera.lookAt(tx,ty,tz);
   const fov=58+clamp(P.speed-10,0,18)*.6;if(Math.abs(camera.fov-fov)>.1){camera.fov=lerp(camera.fov,fov,clamp(dt*4,0,1));camera.updateProjectionMatrix()}
 }
-function save(){try{localStorage.setItem('cheetah1',JSON.stringify({up:P.up,coat:P.coat,level:P.level,xp:P.xp,kills:P.kills,won:P.won,x:P.x,z:P.z}))}catch(e){}}
+function save(){try{localStorage.setItem('cheetah1',JSON.stringify({up:P.up,bonus:P.bonus||0,coat:P.coat,level:P.level,xp:P.xp,kills:P.kills,won:P.won,x:P.x,z:P.z}))}catch(e){}}
 function loadSave(){try{return JSON.parse(localStorage.getItem('cheetah1'))}catch(e){return null}}
 
 // ui: menu, bars, goals, radar, map, pause, touch buttons
@@ -6435,11 +6446,11 @@ let msgT=0,mutedAt=0;
 function say(text,sec){$('msg').textContent=text;msgT=sec||2.5;$('msg').style.opacity=1}
 const show=(id,on)=>$(id).classList.toggle('on',on);
 function setMode(m){
-  if(m==='menu')clearAround(P.x,P.z,22);mode=m;show('menu',m==='menu');show('hud',m!=='menu'&&m!=='load');show('pause',m==='pause');show('map',m==='map');show('ups',m==='ups');show('dead',m==='dead');show('win',m==='win');
+  if(m==='menu')clearAround(P.x,P.z,22);mode=m;show('menu',m==='menu');show('hud',m!=='menu'&&m!=='load');show('pause',m==='pause');show('map',m==='map');show('ups',m==='ups');show('daily',m==='daily');show('dead',m==='dead');show('win',m==='win');
   if(m!=='play'){for(const k in keys)keys[k]=false;if(document.pointerLockElement)document.exitPointerLock()}
-  if(m==='map')drawMap();if(m==='ups')drawUps()}
+  if(m==='map')drawMap();if(m==='ups')drawUps();if(m==='daily')drawDaily()}
 function drawUps(){
-  $('upts').textContent=upPoints()+(upPoints()===1?' point':' points')+' to spend. You earn one every level.';
+  $('upts').textContent=upPoints()+(upPoints()===1?' point':' points')+' to spend. You earn one every level, and more from daily rewards.';
   $('uplist').innerHTML=UPS.map(([k,n,d])=>'<button data-k="'+k+'"'+(upPoints()<1||up(k)>=5?' disabled':'')+'><div><b>'+n+'</b><span>'+d+'</span></div><i>'+'<u class="on"></u>'.repeat(up(k))+'<u></u>'.repeat(5-up(k))+'</i></button>').join('');
 }
 function showDeath(why){$('why').textContent=why;setTimeout(()=>setMode('dead'),900)}
@@ -6458,6 +6469,8 @@ function updateHUD(dt){
     const n=Math.min(P.kills[L.goal.sp]||0,L.goal.n),done=n>=L.goal.n;
     return '<li class="'+(done?'done ':'')+(i===l?'here':'')+'"><p><span>'+L.name+'</span><em>'+(done?'\u2713 ':'')+n+'/'+L.goal.n+' '+SP[L.goal.sp].name.toLowerCase()+'</em></p><div class="track"><i style="width:'+n/L.goal.n*100+'%"></i></div></li>'}).join('');
   if($('goals').dataset.v!==g){$('goals').innerHTML=g;$('goals').dataset.v=g}
+  tickDaily(dt);const bh=boostHTML();if($('boosts').innerHTML!==bh)$('boosts').innerHTML=bh;
+  $('dbtn').classList.toggle('ready',!claimed());
   $('prompt').textContent=prompt;
   $('hide').textContent=P.safe?'Hidden':P.sneak?(inGrass(P.x,P.z)?'Stalking in tall grass':'Stalking'):'';
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
@@ -6495,9 +6508,9 @@ function drawMap(){
 
 function startGame(fresh){
   initAudio();
-  if(fresh){Object.assign(P,{level:1,xp:0,up:{},kills:{},won:false,x:0,z:8});try{localStorage.removeItem('cheetah1')}catch(e){}}
-  else{const s=loadSave();if(s)Object.assign(P,{level:s.level,xp:s.xp,up:s.up||{},kills:s.kills||{},won:s.won,x:s.x||0,z:s.z||8})}
-  revive(true);save();setTimeout(()=>play('purr',.8),600);
+  if(fresh){Object.assign(P,{level:1,xp:0,up:{},bonus:0,kills:{},won:false,x:0,z:8});try{localStorage.removeItem('cheetah1')}catch(e){}}
+  else{const s=loadSave();if(s)Object.assign(P,{level:s.level,xp:s.xp,up:s.up||{},bonus:s.bonus||0,kills:s.kills||{},won:s.won,x:s.x||0,z:s.z||8})}
+  revive(true);save();newDay();if(!claimed())setMode('daily');setTimeout(()=>play('purr',.8),600);
   say('Rule all five lands. Hunt what each land asks for (top left).',6);
 }
 function revive(keep){
@@ -6526,13 +6539,15 @@ function initUI(){
   $('again').onclick=()=>revive(false);
   $('keep').onclick=$('wx').onclick=()=>setMode('play');
   for(const id of ['vol','vol2']){$(id).value=VOL;$(id).oninput=e=>{setVolume(e.target.value);$('vol').value=$('vol2').value=VOL}}
-  $('pbtn').onclick=()=>setMode('pause');$('ubtn').onclick=()=>setMode('ups');$('ux').onclick=$('udone').onclick=()=>setMode('play');
+  $('pbtn').onclick=()=>setMode('pause');$('dbtn').onclick=()=>setMode('daily');$('dx').onclick=$('dback').onclick=()=>setMode('play');
+  $('dclaim').onclick=()=>{if(claimDaily())drawDaily()};$('ubtn').onclick=()=>setMode('ups');$('ux').onclick=$('udone').onclick=()=>setMode('play');
   $('uplist').onclick=e=>{const b=e.target.closest('button');if(b&&buyUp(b.dataset.k))drawUps()};
   for(const id of ['mus','mus2']){$(id).value=MUS;$(id).oninput=e=>{setMusic(e.target.value);$('mus').value=$('mus2').value=MUS}}
   addEventListener('pointerdown',()=>initAudio(),{once:true});$('mbtn').onclick=()=>setMode('map');
 
   addEventListener('keydown',e=>{
-    if(e.code==='Escape'||e.code==='KeyP'){if(mode==='play')setMode('pause');else if(mode==='pause'||mode==='map'||mode==='ups'||mode==='win')setMode('play');return}
+    if(e.code==='Escape'||e.code==='KeyP'){if(mode==='play')setMode('pause');else if(mode==='pause'||mode==='map'||mode==='ups'||mode==='daily'||mode==='win')setMode('play');return}
+    if(e.code==='KeyG'){if(mode==='play')setMode('daily');else if(mode==='daily')setMode('play');return}
     if(e.code==='KeyU'){if(mode==='play')setMode('ups');else if(mode==='ups')setMode('play');return}
     if(e.code==='KeyM'){if(mode==='play')setMode('map');else if(mode==='map')setMode('play');return}
     if(e.code==='KeyN'){if(VOL>0){mutedAt=VOL;setVolume(0);say('Sound off (N)',1.5)}else{setVolume(mutedAt||35);say('Sound on',1.5)}$('vol').value=$('vol2').value=VOL;return}
@@ -6569,11 +6584,67 @@ function initTouch(){
   $('tjump').addEventListener('touchstart',e=>{pounce();e.preventDefault()},{passive:false});
 }
 
+// daily: a seven-day streak of chests, timed powers and three fresh hunts every day
+const DKEY='tearmark_daily';
+const dayName=(back)=>{const d=new Date();d.setDate(d.getDate()-(back||0));return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const BOOSTS={xp:['Double XP','#c9a3ff'],claw:['Sharp claws','#ffe25a'],hide:['Iron hide','#8fd0ff']};
+const DAYS=[
+  {name:'XP cache',   text:'Half a level of XP',               xp:.5},
+  {name:'Double XP',  text:'Double XP for 10 minutes',         boost:{xp:600}},
+  {name:'Fang gift',  text:'1 upgrade point',                  points:1},
+  {name:'Sharp claws',text:'Critical hits 40% for 10 minutes', boost:{claw:600}},
+  {name:'Great cache',text:'A full level of XP',               xp:1},
+  {name:'Iron hide',  text:'Half damage for 10 minutes',       boost:{hide:600}},
+  {name:'Legend chest',text:'2 upgrade points and all three powers for 15 minutes',points:2,boost:{xp:900,claw:900,hide:900}},
+];
+// one easy, one middling and one dangerous hunt, picked from the date
+const HUNTS=[[['gazelle',3],['monkey',3],['meerkat',3],['flamingo',3]],[['warthog',2],['zebra',2],['wildebeest',2],['snake',3]],[['hyena',2],['leopard',1],['lion',1],['buffalo',1],['rhino',1]]];
+let D={streak:0,last:'',day:'',hunts:[],all:false,boost:{}};
+try{D=Object.assign(D,JSON.parse(localStorage.getItem(DKEY))||{})}catch(e){}
+const dsave=()=>{try{localStorage.setItem(DKEY,JSON.stringify(D))}catch(e){}};
+function newDay(){
+  const today=dayName();if(D.day===today)return;
+  let h=0;for(const c of today)h=(h*31+c.charCodeAt(0))>>>0;
+  D.day=today;D.all=false;D.hunts=HUNTS.map((pool,i)=>{const [sp,n]=pool[(h>>>(i*5))%pool.length];return {sp,n,got:0}});dsave();
+}
+const claimed=()=>D.last===dayName();
+const streakNow=()=>claimed()||D.last===dayName(1)?D.streak:0;           // a missed day starts the streak again
+const boosted=k=>(D.boost[k]||0)>0;
+function claimDaily(){
+  if(claimed())return false;
+  D.streak=streakNow()+1;D.last=dayName();
+  const r=DAYS[(D.streak-1)%7];
+  if(r.points)P.bonus=(P.bonus||0)+r.points;
+  for(const k in r.boost||{})D.boost[k]=(D.boost[k]||0)+r.boost[k];
+  if(r.xp)gainXP(Math.round(xpNeed(P.level)*r.xp));
+  play('levelup',.9);dsave();save();return true;
+}
+const huntXP=i=>Math.round(xpNeed(P.level)*[.3,.45,.7][i]);
+function dailyKill(a){
+  newDay();
+  D.hunts.forEach((q,i)=>{if(q.sp!==(a.boss||a.type)||q.got>=q.n)return;q.got++;
+    if(q.got===q.n){gainXP(huntXP(i));say('Daily hunt done: '+SP[q.sp].name+'  +'+huntXP(i)+' XP',3.5)}});
+  if(!D.all&&D.hunts.every(q=>q.got>=q.n)){D.all=true;P.bonus=(P.bonus||0)+1;play('levelup',.9,1.2);say('All daily hunts done: 1 upgrade point',4)}
+  dsave();
+}
+function tickDaily(dt){for(const k in D.boost)if(D.boost[k]>0){D.boost[k]=Math.max(0,D.boost[k]-dt)}}
+const clockText=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const boostHTML=()=>Object.keys(BOOSTS).filter(boosted).map(k=>'<span style="border-color:'+BOOSTS[k][1]+';color:'+BOOSTS[k][1]+'">'+BOOSTS[k][0]+' '+clockText(D.boost[k])+'</span>').join('');
+const CHEST='<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 16C4 7 11 3 24 3s20 4 20 13z" fill="#a8661c" stroke="#ffd47a" stroke-width="2"/><rect x="4" y="16" width="40" height="20" rx="2" fill="#7a4410" stroke="#ffd47a" stroke-width="2"/><path d="M12 5v31M36 5v31" stroke="#ffd47a" stroke-width="2"/><rect x="19" y="13" width="10" height="11" rx="2" fill="#ffd47a"/><circle cx="24" cy="18" r="2" fill="#3a2004"/></svg>';
+function drawDaily(){
+  newDay();
+  const done=claimed(),streak=streakNow(),at=done?(streak-1)%7:streak%7,had=done?at+1:at;
+  $('dstreak').textContent=streak?streak+(streak===1?' day':' days')+' in a row':'Come back every day to build a streak';
+  $('ddays').innerHTML=DAYS.map((r,i)=>'<div class="day'+(i<had?' had':'')+(i===at&&!done?' now':'')+(i===6?' legend':'')+'"><em>Day '+(i+1)+'</em>'+CHEST+'<b>'+r.name+'</b><span>'+r.text+'</span></div>').join('');
+  const b=$('dclaim');b.disabled=done;b.textContent=done?'Opened. Next chest tomorrow':'Open today\'s chest';
+  $('dhunts').innerHTML=D.hunts.map((q,i)=>'<li class="'+(q.got>=q.n?'done':'')+'"><p><span>Hunt '+q.n+' '+SP[q.sp].name.toLowerCase()+'</span><em>'+q.got+'/'+q.n+'  +'+huntXP(i)+' XP</em></p><div class="track"><i style="width:'+q.got/q.n*100+'%"></i></div></li>').join('');
+}
+
 // main: load everything, then run the frame loop
 let clock=40,last=0,saveT=0;
 function step(dt){
   windU.value+=dt;
-  if(mode==='pause'||mode==='map'||mode==='ups'||mode==='load'){return}
+  if(mode==='pause'||mode==='map'||mode==='ups'||mode==='daily'||mode==='load'){return}
   clock+=dt;
   if(mode==='menu'){animate(P.obj,dt,0,{},0);P.y=H(P.x,P.z);P.obj.position.set(P.x,P.y,P.z);P.obj.rotation.set(0,P.yaw,0)}
   else{updatePlayer(dt);updateAnimals(dt,P,lastNight)}

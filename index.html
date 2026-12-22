@@ -5904,13 +5904,13 @@ function standPos(o,i,out){
   return out.applyMatrix4(o.matrixWorld);
 }
 // three parallel claw marks on each side: shoulder, ribs and hip
-function scarMarks(o,obj){
+function scarMarks(o,obj,spots_,thick){
   const g=o.geometry,p=g.attributes.position,nr=g.attributes.normal,box=new THREE.Box3(),raw=new THREE.Box3(),v=new THREE.Vector3(),W=[];
   obj.updateMatrixWorld(true);
   for(let i=0;i<p.count;i++){raw.expandByPoint(rawPos(g,i,v));const w=standPos(o,i,new THREE.Vector3());W.push(w);box.expandByPoint(w)}
   const size=box.getSize(new THREE.Vector3()),rs=raw.getSize(new THREE.Vector3()),long=Math.max(rs.x,rs.y,rs.z),A=[],B=[];
   let s=977;const rand=()=>{s=(s*16807)%2147483647;return s/2147483647};
-  const spots=[[1,.66,.66],[-1,.52,.62],[1,.36,.62],[-1,.68,.64],[1,.52,.56]];   // side, along (tail 0, nose 1), height
+  const spots=spots_||[[1,.66,.66],[-1,.52,.62],[1,.36,.62],[-1,.68,.64],[1,.52,.56]];   // side, along (tail 0, nose 1), height
   for(const [side,fz,fy] of spots){
     const tz=box.min.z+size.z*fz,ty=box.min.y+size.y*fy;let best=0,bs=-1e9;
     for(let i=0;i<W.length;i++){const w=W[i],score=side*w.x/size.x*.8-Math.abs(w.z-tz)/size.z*3-Math.abs(w.y-ty)/size.y*3;if(score>bs){bs=score;best=i}}
@@ -5919,11 +5919,11 @@ function scarMarks(o,obj){
     const c0=rawPos(g,best,new THREE.Vector3()),L=size.z*(.05+rand()*.025),lean=(rand()-.5)*.8;
     const down=near(-L,L*(.55+lean)).sub(c0),fwd=near(0,L).sub(c0);
     if(down.lengthSq()<1e-12||fwd.lengthSq()<1e-12)continue;
-    const d=down.setLength(long*.05),sd=fwd.projectOnPlane(d.clone().normalize()).setLength(long*.022);
+    const d=down.setLength(long*(spots_?.05+rand()*.04:.05)),sd=fwd.projectOnPlane(d.clone().normalize()).setLength(long*(spots_?.014+rand()*.008:.022));
     for(let k=-1;k<=1;k++){const m=c0.clone().addScaledVector(sd,k);A.push(m.clone().sub(d));B.push(m.clone().addScaledVector(d,k?.7:1))}
   }
-  while(A.length<15){A.push(new THREE.Vector3(1e9,0,0));B.push(new THREE.Vector3(1e9+1,0,0))}
-  return {A,B,w:long*.0055};
+  while(A.length<spots.length*3){A.push(new THREE.Vector3(1e9,0,0));B.push(new THREE.Vector3(1e9+1,0,0))}
+  return {A,B,w:long*.0055*(thick||1),long};
 }
 function traitMaterial(src,trait,marks){
   const m=src.clone(),old=src.onBeforeCompile;
@@ -5955,6 +5955,62 @@ function dressTrait(obj,type,trait){
     if(!traitMats[key]){if(trait==='scarred'&&o!==skin)return;traitMats[key]=traitMaterial(o.material,trait,trait==='scarred'?scarMarks(o,obj):null)}
     o.material=traitMats[key]});
 }
+// the two kings are old fighters: hide gone grey and patchy, scarred all over, creased with age
+const KING_SPOTS={        // side, along (tail 0, nose 1), height
+  prideking:[[1,.42,.52],[-1,.52,.52],[1,.74,.45],[-1,.74,.72],[1,.68,.62],[-1,.66,.58],[1,.5,.62],[-1,.45,.66],[1,.3,.6],[-1,.28,.55],[1,.93,.82],[-1,.9,.74],[1,.6,.45],[-1,.58,.48],[1,.22,.4],[-1,.76,.4]],
+  brutetusk:[[1,.46,.72],[-1,.44,.5],[1,.72,.6],[-1,.72,.7],[1,.62,.66],[-1,.55,.6],[1,.4,.55],[-1,.34,.68],[1,.84,.74],[-1,.8,.8],[1,.92,.5],[-1,.9,.55],[1,.25,.6],[-1,.66,.45],[1,.5,.78],[-1,.22,.5]]};
+const kingMats={};
+function kingMaterial(src,kind,marks){
+  const m=src.clone(),old=src.onBeforeCompile,lion=kind==='prideking',n=marks?marks.A.length:0;
+  m.roughness=1;m.metalness=0;
+  m.onBeforeCompile=(sh,r)=>{
+    old.call(src,sh,r);
+    sh.uniforms.scL={value:marks.long};sh.uniforms.scA={value:marks.A};sh.uniforms.scB={value:marks.B};sh.uniforms.scW={value:marks.w};
+    sh.vertexShader='varying vec3 vSc;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSc=position;');
+    sh.fragmentShader=`
+      varying vec3 vSc;uniform float scL,scW;uniform vec3 scA[${n}],scB[${n}];
+      float kh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+      float kn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        return mix(mix(mix(kh(i),kh(i+vec3(1,0,0)),f.x),mix(kh(i+vec3(0,1,0)),kh(i+vec3(1,1,0)),f.x),f.y),
+                   mix(mix(kh(i+vec3(0,0,1)),kh(i+vec3(1,0,1)),f.x),mix(kh(i+vec3(0,1,1)),kh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+      // 1 in the bottom of a crease
+      float crease(vec3 p){vec3 q=p+vec3(kn(p*9.),kn(p*9.+7.),kn(p*9.+13.))*.12;
+        float a=1.-smoothstep(0.,.07,abs(kn(q*vec3(22.,48.,22.))-.5)),b=1.-smoothstep(0.,.1,abs(kn(q*vec3(60.,110.,60.)+3.)-.5));return max(a*.8,b*.5);}
+      float scarDist(){float best=9.;for(int i=0;i<${n};i++){vec3 a=scA[i],ab=scB[i]-a;float t=clamp(dot(vSc-a,ab)/dot(ab,ab),0.,1.);
+          float taper=.25+.75*sin(3.1416*(.08+.84*t));best=min(best,length(vSc-a-ab*t)/(scW*taper*(.8+.5*kn(vSc/scL*90.))));}return best;}
+    `+sh.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+      float sd=scarDist();vec3 kp=vSc/scL;
+      {float l=dot(diffuseColor.rgb,vec3(.3,.6,.1));
+        ${lion?`float patch_=smoothstep(.45,.75,kn(kp*11.)),fleck=smoothstep(.66,.9,kn(kp*170.));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(l)*vec3(1.08,1.,.86),.35);                 // faded coat
+        diffuseColor.rgb*=.8-.22*patch_;                                                   // matted patches
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.39,.34),fleck*.5*smoothstep(.01,.09,l));  // grey hairs
+        diffuseColor.rgb*=1.-.28*(1.-smoothstep(.008,.05,l));                               // black old mane`
+        :`float ivory=smoothstep(.28,.45,l),c=crease(kp)*(1.-ivory),dust=smoothstep(.45,.8,kn(kp*7.));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(l)*vec3(1.,.93,.84),.4*(1.-ivory))*mix(.9,1.,ivory);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.16,.12),dust*.35*(1.-ivory));          // caked dust
+        diffuseColor.rgb*=1.-.38*c;                                                         // deep folds
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.85,.66,.38),ivory);       // yellowed tusks`}
+        float edge=1.-smoothstep(.9,2.6,sd),flesh=1.-smoothstep(.35,1.15,sd),fresh=smoothstep(.55,.75,kn(kp*6.+21.));
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.28,edge);
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(${lion?'vec3(.2,.085,.07)':'vec3(.3,.18,.16)'},vec3(.11,.012,.01),fresh),flesh*(.82+.18*kn(kp*140.)));}`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      { // scars stand proud and old skin is furrowed: tilt the normal by the slope of that height
+        float ht=(1.-smoothstep(.2,1.6,sd))*.0025${lion?'+kn(vSc/scL*120.)*.0016':'-crease(vSc/scL)*.0028'};
+        vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
+        float metres=length(sx)/max(length(dFdx(vSc/scL)),1e-6);
+        normal=normalize(abs(det)*normal-sign(det)*(dFdx(ht)*r1+dFdy(ht)*r2)*metres);}`);
+  };
+  m.customProgramCacheKey=()=>'king-'+kind;m.extensions={derivatives:true};
+  return m;
+}
+function dressKing(obj,kind){
+  const meshes=[];obj.traverse(o=>{if(o.isMesh&&!Array.isArray(o.material))meshes.push(o)});
+  let skin=null;for(const o of meshes)if(!skin||o.geometry.attributes.position.count>skin.geometry.attributes.position.count)skin=o;
+  const marks=kingMats[kind+'marks']||(kingMats[kind+'marks']=scarMarks(skin,obj,KING_SPOTS[kind],kind==='prideking'?1.05:1.2));
+  meshes.forEach((o,i)=>{const key=kind+'/'+i;o.material=kingMats[key]||(kingMats[key]=kingMaterial(o.material,kind,marks))});
+}
 
 // animals: herds, hunters and giants, each with its own habits and voice
 const SP={
@@ -5971,8 +6027,8 @@ const SP={
   leopard :{name:'Leopard',  hp:230, walk:1.4,run:16,food:70, xp:180,beh:'hunter',see:24, r:.7, dmg:18, snd:'leopard'},
   lion    :{name:'Lion',    hp:320, walk:1.5,run:15,food:80, xp:220,beh:'hunter',see:30, r:1,  dmg:21, snd:'lion'},
   // the two kings of the Legend Battle Ground: the lion's and elephant's own bodies, older, bigger and far worse
-  prideking:{model:'lion',name:'Pride King',hp:2200,walk:1.3,run:15,food:100,xp:1500,beh:'hunter',see:42,r:1.2,dmg:44,snd:'lion',size:1.34,tint:[.74,.66,.6]},
-  brutetusk:{model:'elephant',name:'Brute Tusk',hp:5200,walk:1.0,run:7,food:100,xp:2200,beh:'giant',see:30,r:2.3,dmg:75,snd:'elephant',walkRef:1.4,runRef:5,run_:4,size:1.28,tint:[.62,.56,.52]},
+  prideking:{model:'lion',name:'Pride King',hp:2200,walk:1.3,run:15,food:100,xp:1500,beh:'hunter',see:42,r:1.2,dmg:44,snd:'lion',size:1.34},
+  brutetusk:{model:'elephant',name:'Brute Tusk',hp:5200,walk:1.0,run:7,food:100,xp:2200,beh:'giant',see:30,r:2.3,dmg:75,snd:'elephant',walkRef:1.4,runRef:5,run_:4,size:1.28},
   croc    :{name:'Crocodile',hp:300,walk:.5, run:7, food:70, xp:180,beh:'ambush',see:10, walkRef:.8, r:1.1,dmg:28, snd:'croc'},
   snake   :{name:'Snake',   hp:20,  walk:.3, run:1, food:8,  xp:10, beh:'snake', see:6,  r:.3, dmg:7,  snd:'hiss'},
   elephant:{name:'Elephant',hp:1600,walk:1.4,run:9, food:100,xp:400,beh:'giant', see:22, r:1.9,dmg:40, snd:'elephant', walkRef:1.4, runRef:5, run_:4},
@@ -6018,9 +6074,7 @@ function makeAnimal(type,land,x,z,trait){
   const S=T?Object.assign({},base,{name:(land===5?'':T.name+' ')+base.name,hp:Math.round(base.hp*T.hp),dmg:base.dmg?base.dmg*T.dmg:base.dmg}):base;
   const obj=creature(type);
   obj.traverse(o=>{if(o.isMesh)o.castShadow=true});
-  const k=boss?base.size:rr(.9,1.1)*(T?T.size:1);obj.scale.setScalar(k);if(trait)dressTrait(obj,type,trait);
-  if(base.tint)obj.traverse(o=>{if(!o.isMesh||Array.isArray(o.material))return;const m=o.material,c=m.clone();    // an old hide: darker and dulled
-    c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.color.multiply(new THREE.Color(...base.tint));o.material=c});
+  const k=boss?base.size:rr(.9,1.1)*(T?T.size:1);obj.scale.setScalar(k);if(boss)dressKing(obj,boss);else if(trait)dressTrait(obj,type,trait);
   scene.add(obj);
   const a={type,boss,trait,S,land,obj,x,z,hx:x,hz:z,yaw:rnd()*TAU,speed:0,hp:S.hp,state:'idle',t:rr(0,4),cool:0,atk:0,voice:rr(8,70),meat:S.food,dead:0,y:H(x,z),fly:0,size:k};
   animals.push(a);return a;

@@ -86,11 +86,6 @@ details div{font-size:11px;opacity:.8;margin-top:8px}
 @media(max-height:760px){#logo{width:128px;height:128px}}
 .crit{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:5;font:900 italic 26px system-ui,sans-serif;color:#ffe25a;text-shadow:0 2px 6px #000,0 0 2px #7a1500;animation:crit .9s ease-out forwards}
 @keyframes crit{0%{scale:.6;opacity:0}15%{scale:1.25;opacity:1}30%{scale:1}100%{translate:0 -46px;opacity:0}}
-#hbtn{position:absolute;right:14px;top:12px;pointer-events:auto;padding:4px 10px;font-size:11px;opacity:.55;background:var(--panel);z-index:2}
-#hud:not(.clean) #hbtn{top:auto;bottom:auto;right:200px}
-#hud.clean #top,#hud.clean #radar,#hud.clean #corner,#hud.clean #help,#hud.clean #bars{display:none}
-#hud.clean #bars.warn{display:block}
-#prompt.eating{bottom:120px;font:900 italic 30px system-ui,sans-serif;letter-spacing:1px;padding:12px 30px;color:#ffe25a;text-shadow:0 2px 8px #000}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="loading"><h1>THE TEARMARK</h1><div class="t"><div id="lbar"></div></div><div id="ltxt">Loading animals and sounds...</div></div>
@@ -101,8 +96,7 @@ details div{font-size:11px;opacity:.8;margin-top:8px}
   <div class="row"><button id="cont" class="big">Continue</button><button id="new" class="big">New game</button></div>
   <div class="row" id="opts"><label class="row">Sounds <input type="range" id="vol2" min="0" max="100" value="35"></label><label class="row">Music <input type="range" id="mus2" min="0" max="100" value="60"></label>
   <label class="row"><input type="checkbox" id="low"> Low graphics</label></div>
-  <details><summary>How to play</summary><div>Hunt what each land asks for. Stalk in tall grass, sprint, then pounce. Watch your food, water and stamina.</div><div><div class="keys"><div><kbd>WASD</kbd>move</div><div><kbd>Mouse</kbd>look</div><div><kbd>Shift</kbd>sprint</div><div><kbd>C</kbd>stalk</div><div><kbd>Space</kbd>pounce</div><div><kbd>Click</kbd>bite (some hits are critical)</div><div><kbd>E</kbd>eat / drink (hold)</div><div><kbd>R</kbd>purr</div><div><kbd>M</kbd>map</div><div><kbd>U</kbd>upgrades</div><div><kbd>Esc</kbd>pause</div><div><kbd>H</kbd>show / hide panels</div></div></div></details>
-  <div style="font-size:11px;opacity:.6;text-align:right">Update 6</div>
+  <details><summary>How to play</summary><div>Hunt what each land asks for. Stalk in tall grass, sprint, then pounce. Watch your food, water and stamina.</div><div><div class="keys"><div><kbd>WASD</kbd>move</div><div><kbd>Mouse</kbd>look</div><div><kbd>Shift</kbd>sprint</div><div><kbd>C</kbd>stalk</div><div><kbd>Space</kbd>pounce</div><div><kbd>Click</kbd>bite (some hits are critical)</div><div><kbd>E</kbd>eat / drink (hold)</div><div><kbd>R</kbd>purr</div><div><kbd>M</kbd>map</div><div><kbd>U</kbd>upgrades</div><div><kbd>Esc</kbd>pause</div></div></div></details>
   <details><summary>Credits</summary><div>3D models via Sketchfab / Objaverse: Cheetah, Gazelle, Warthog, Wildebeest, Hippo by hendrikReyneke; Rhino by Yapoco; Giraffe by Kapi777; Monkey by animated3d.us; Meerkat by nebulousflynn; Flamingo by muppe5; Cobra by shriansh.goel; Eagle by Asim3d; Crocodile by planeta-elefante; walk motion from opiats and GremorySaiyan (CC BY 4.0). Zebra by Kapi777, Elephant by Nyilonelycompany, Buffalo by WildMesh 3D (CC BY-NC 4.0)</div></details>
 </div></div>
 <div id="hud" class="scr">
@@ -110,7 +104,7 @@ details div{font-size:11px;opacity:.8;margin-top:8px}
   <div id="top" class="hp"><div id="land"></div><div id="lvrow"><span id="lvl"></span><span id="xpt"></span></div><div class="track"><i id="bxp"></i></div><ul id="goals"></ul></div>
   <div id="hide"></div>
   <canvas id="radar" width="170" height="170"></canvas>
-  <div id="corner"><button id="ubtn">Upgrade (U)</button><button id="mbtn">Map (M)</button><button id="pbtn">Menu (Esc)</button></div><button id="hbtn">Show panels (H)</button>
+  <div id="corner"><button id="ubtn">Upgrade (U)</button><button id="mbtn">Map (M)</button><button id="pbtn">Menu (Esc)</button></div>
   <div id="help" class="hp"><div><kbd>Shift</kbd>sprint</div><div><kbd>C</kbd>stalk</div><div><kbd>Space</kbd>pounce</div><div><kbd>Click</kbd>bite</div><div><kbd>E</kbd>eat / drink</div><div><kbd>R</kbd>purr</div></div>
   <div id="tags"></div><div id="msg"></div><div id="prompt"></div>
   <div id="bars" class="hp">
@@ -6279,11 +6273,6 @@ function bite(){
 }
 function pounce(){if(P.jump>0||P.sta<12||P.dead)return;P.jump=.001;P.sta-=12;P.bit=false;P.speed=Math.max(P.speed,9)+6;play('whoosh1',.5,.8)}
 
-// the animal ahead that you are going after
-function huntTarget(){let best=null,bd=22;
-  for(const a of animals){if(a.dead||a.fly>.25)continue;const dx=a.x-P.x,dz=a.z-P.z,d=Math.hypot(dx,dz);if(d>=bd)continue;
-    let q=Math.atan2(dx,dz)-P.yaw;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)<.6){best=a;bd=d}}
-  return best}
 const nearCarcass=()=>animals.find(a=>a.dead>1&&a.meat>0&&Math.hypot(a.x-P.x,a.z-P.z)<1.8+a.S.r*a.size);
 function nearWater(){for(const d of [0,1.6,3]){if(H(P.x+Math.sin(P.yaw)*d,P.z+Math.cos(P.yaw)*d)<.12)return true}return false}
 
@@ -6335,11 +6324,10 @@ function updatePlayer(dt){
 
   // eat and drink
   prompt='';const c=nearCarcass(),w=!c&&nearWater();
-  if(c)prompt=(keys.KeyE||touch.eat)?'EATING '+c.S.name.toUpperCase()+'  '+Math.round((1-c.meat/c.S.food)*100)+'%':'EAT '+c.S.name.toUpperCase()+'  (hold E)';else if(w)prompt='Hold E: drink';
-  else{const t=huntTarget();if(t)prompt='HUNT '+t.S.name.toUpperCase()}
+  if(c)prompt='Hold E: eat the '+c.S.name.toLowerCase();else if(w)prompt='Hold E: drink';
   if((keys.KeyE||touch.eat)&&!P.dead&&(c||w)){
     eatT-=dt;
-    if(c){const bite_=Math.min(c.meat,22*dt);c.meat-=bite_;if(c.meat<=0)say('You ate the '+c.S.name.toLowerCase()+'!',2.5);P.food=Math.min(100,P.food+bite_);P.hp=Math.min(st.hp,P.hp+bite_*.5);if(eatT<=0){eatT=.55;play('eat0'+(1+(Math.random()*3|0)),.7)}}
+    if(c){const bite_=Math.min(c.meat,22*dt);c.meat-=bite_;P.food=Math.min(100,P.food+bite_);P.hp=Math.min(st.hp,P.hp+bite_*.5);if(eatT<=0){eatT=.55;play('eat0'+(1+(Math.random()*3|0)),.7)}}
     else{P.water=Math.min(100,P.water+dt*26);if(eatT<=0){eatT=1.1;play('esc_drinking_sipping1',.6)}}
     P.drinking=!c;P.eating=!!c;
   }else P.drinking=P.eating=false;
@@ -6396,8 +6384,6 @@ function drawUps(){
 function showDeath(why){$('why').textContent=why;setTimeout(()=>setMode('dead'),900)}
 function showWin(){setTimeout(()=>{play('levelup',.9);setMode('win')},1500)}
 
-let PANELS=false;try{PANELS=localStorage.getItem('cheetah_hud')==='1'}catch(e){}
-function setPanels(on){PANELS=on;$('hud').classList.toggle('clean',!on);$('hbtn').textContent=(on?'Hide':'Show')+' panels (H)';try{localStorage.setItem('cheetah_hud',on?'1':'0')}catch(e){}}
 function updateHUD(dt){
   const st=stats();
   const bar=(id,v,max)=>{const e=$(id),r=clamp(v/max,0,1);e.style.width=r*100+'%';const row=e.parentNode.parentNode,n=row.querySelector('b');if(n){n.textContent=Math.ceil(r*100);row.classList.toggle('low',r<.25)}};
@@ -6408,8 +6394,7 @@ function updateHUD(dt){
   const g=LANDS.map((L,i)=>{const n=Math.min(P.kills[L.goal.sp]||0,L.goal.n),done=n>=L.goal.n;
     return '<li class="'+(done?'done ':'')+(i===l?'here':'')+'"><p><span>'+L.name+'</span><em>'+(done?'\u2713 ':'')+n+'/'+L.goal.n+' '+SP[L.goal.sp].name.toLowerCase()+'</em></p><div class="track"><i style="width:'+n/L.goal.n*100+'%"></i></div></li>'}).join('');
   if($('goals').dataset.v!==g){$('goals').innerHTML=g;$('goals').dataset.v=g}
-  $('prompt').textContent=prompt;$('prompt').classList.toggle('eating',/^(HUNT|EAT)/.test(prompt));
-  $('bars').classList.toggle('warn',P.hp<stats().hp*.35||P.food<20||P.water<20);
+  $('prompt').textContent=prompt;
   $('hide').textContent=P.safe?'Hidden':P.sneak?(inGrass(P.x,P.z)?'Stalking in tall grass':'Stalking'):'';
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}
   P.hitFlash=Math.max(0,P.hitFlash-dt*1.6);$('flash').style.opacity=Math.max(P.hitFlash,P.hp<st.hp*.25?.45:0);
@@ -6467,7 +6452,6 @@ function initUI(){
   const s=loadSave();$('cont').style.display=s&&(s.level>1||Object.keys(s.kills||{}).length)?'':'none';
   $('cont').onclick=()=>{const c=P.coat;startGame(false);setCoat(c);save()};
   $('new').onclick=()=>startGame(true);
-  setPanels(PANELS);$('hbtn').onclick=e=>{setPanels(!PANELS);e.currentTarget.blur()};
   const low=$('low');low.checked=OPT.low;
   low.onchange=()=>{try{localStorage.setItem('cheetah_low',low.checked?'1':'0')}catch(e){}location.reload()};
   $('resume').onclick=$('px').onclick=()=>setMode('play');
@@ -6484,7 +6468,6 @@ function initUI(){
   addEventListener('keydown',e=>{
     if(e.code==='Escape'||e.code==='KeyP'){if(mode==='play')setMode('pause');else if(mode==='pause'||mode==='map'||mode==='ups'||mode==='win')setMode('play');return}
     if(e.code==='KeyU'){if(mode==='play')setMode('ups');else if(mode==='ups')setMode('play');return}
-    if(e.code==='KeyH'){setPanels(!PANELS);return}
     if(e.code==='KeyM'){if(mode==='play')setMode('map');else if(mode==='map')setMode('play');return}
     if(e.code==='KeyN'){if(VOL>0){mutedAt=VOL;setVolume(0);say('Sound off (N)',1.5)}else{setVolume(mutedAt||35);say('Sound on',1.5)}$('vol').value=$('vol2').value=VOL;return}
     if(mode!=='play')return;
@@ -6566,7 +6549,7 @@ if(location.protocol==='https:'&&location.hostname.endsWith('github.io')&&naviga
           const w=Math.max(h*(type==='croc'?9:type==='cheetah'?2.3:2),.9)*.55,a=(W/cols)/rowH,cam=new THREE.OrthographicCamera(-w,w,w/a,-w/a,.1,200);
           cam.position.set(60*Math.cos(az),h*.5+60*Math.abs(Math.sin(az))*.2,60*Math.sin(az));if(az>=9)cam.position.set(0,60,.01);cam.lookAt(0,h*.5,0);r.setViewport(c*W/cols,H_-(j+1)*rowH,W/cols,rowH);r.setScissor(c*W/cols,H_-(j+1)*rowH,W/cols,rowH);r.setClearColor(j%2?0x8899aa:0x9aabbc);r.clear();r.render(sc,cam)}
         out.push(type+(rig?' legs '+rig.b.legs.length:''))});return out.join(', ')};
-    window.CH={make:(...a)=>makeAnimal(...a),creature,animate,prepped,film,H,updateTags,stop:()=>{cancelAnimationFrame(window.__raf);window.__stopped=true},hurt:(a,n,vx,vz)=>hurtAnimal(a,n,{x:vx,z:vz}),P,animals,step,keys,setCoat,startGame,bite,setMode,get mode(){return mode},renderer,scene,camera,SNDBUF:()=>SNDBUF,tp(x,z){P.x=x;P.z=z},setClock(c){clock=c}};
+    window.CH={sim:(a,dt)=>simRagdoll(a.body,dt),make:(...a)=>makeAnimal(...a),creature,animate,prepped,film,H,updateTags,stop:()=>{cancelAnimationFrame(window.__raf);window.__stopped=true},hurt:(a,n,vx,vz)=>hurtAnimal(a,n,{x:vx,z:vz}),P,animals,step,keys,setCoat,startGame,bite,setMode,get mode(){return mode},renderer,scene,camera,SNDBUF:()=>SNDBUF,tp(x,z){P.x=x;P.z=z},setClock(c){clock=c}};
   }catch(e){console.error(e);$('ltxt').textContent='Could not start the 3D game: '+e.message}
 })();
 

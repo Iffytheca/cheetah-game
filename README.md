@@ -1,4 +1,4 @@
-# Tearmark
+# The Tearmark
 
 A 3D cheetah survival game on the savanna.
 

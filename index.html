@@ -5967,6 +5967,7 @@ function spawnAll(){
       for(let i=0;i<g;i++){const spread=type==='elephant'||type==='giraffe'?14:6;
         makeAnimal(type,land,x+(i?rr(-spread,spread):0),z+(i?rr(-spread,spread):0))}
       n-=g}}});
+  settle();
   for(let i=0;i<7;i++){const o=flyer('eagle');scene.add(o);
     birds.push({o,cx:rr(-300,300),cz:rr(-300,300),r:rr(25,70),h:rr(18,34),a:rnd()*TAU,s:rr(.1,.18)*(i%2?1:-1)})}
 }
@@ -5987,14 +5988,33 @@ function move(a,dt,target){
   if(Math.abs(nx)>WORLD||Math.abs(nz)>WORLD||(!waterOk&&y<-.45)){a.yaw+=2.2*dt*4;return}
   a.x=nx;a.z=nz;if(a.speed>.5)collide(a,a.S.r*.6);
 }
-// bodies take up room: the heavier one pushes the lighter one
-function separate(dt){
-  for(let i=0;i<animals.length;i++){const a=animals[i];if(a.dead||a.fly>.2||!a.near)continue;
-    for(let j=i+1;j<animals.length;j++){const b=animals[j];if(b.dead||b.fly>.2||!b.near)continue;
-      const dx=b.x-a.x,dz=b.z-a.z,m=(a.S.r+b.S.r)*.8,d2=dx*dx+dz*dz;if(d2>=m*m||d2<1e-4)continue;
-      const d=Math.sqrt(d2),push=(m-d)*clamp(dt*6,0,1),ma=massOf(a),mb=massOf(b),wa=mb/(ma+mb);
-      a.x-=dx/d*push*wa;a.z-=dz/d*push*wa;b.x+=dx/d*push*(1-wa);b.z+=dz/d*push*(1-wa)}}
+// bodies take up room along their whole length, not just round the middle: [half length, half width]
+const BODY={gazelle:[.45,.3],wildebeest:[.75,.5],warthog:[.45,.35],buffalo:[1.05,.75],zebra:[.8,.5],giraffe:[1.1,.85],meerkat:[.1,.2],monkey:[.25,.3],
+  flamingo:[.1,.3],lion:[.85,.5],croc:[1.5,.45],snake:[.2,.25],elephant:[2.1,1.35],rhino:[1.3,.95],hippo:[1.25,.95]};
+const CAT=[.55,.35];      // the cheetah
+// closest points between two bodies lying along their headings
+const gapOut={nx:0,nz:0,d:0};
+function bodyGap(ax,az,ayaw,al,bx,bz,byaw,bl){
+  const ux=Math.sin(ayaw),uz=Math.cos(ayaw),vx=Math.sin(byaw),vz=Math.cos(byaw),wx=ax-bx,wz=az-bz,k=ux*vx+uz*vz,d=ux*wx+uz*wz,e=vx*wx+vz*wz,den=1-k*k;
+  let s=den>1e-4?clamp((k*e-d)/den,-al,al):0,t=clamp(e+k*s,-bl,bl);s=clamp(k*t-d,-al,al);
+  let nx=(bx+vx*t)-(ax+ux*s),nz=(bz+vz*t)-(az+uz*s),dist=Math.hypot(nx,nz);
+  if(dist<1e-3){nx=-wx||1;nz=-wz;const m=Math.hypot(nx,nz)||1;gapOut.nx=nx/m;gapOut.nz=nz/m}else{gapOut.nx=nx/dist;gapOut.nz=nz/dist}
+  gapOut.d=dist;return gapOut;
 }
+// how much room is left between the cheetah and an animal's skin (metres)
+function gapTo(a){const B=BODY[a.type];return bodyGap(P.x,P.z,P.yaw,CAT[0],a.x,a.z,a.yaw,B[0]*a.size).d-CAT[1]-B[1]*a.size}
+function separate(dt,all){
+  for(let i=0;i<animals.length;i++){const a=animals[i];if(a.dead||a.fly>.2)continue;const A=BODY[a.type];
+    for(let j=i+1;j<animals.length;j++){const b=animals[j];if(b.dead||b.fly>.2)continue;const B=BODY[b.type];
+      const dx=b.x-a.x,dz=b.z-a.z,far=(A[0]+A[1])*a.size+(B[0]+B[1])*b.size;if(dx*dx+dz*dz>far*far)continue;
+      const g=bodyGap(a.x,a.z,a.yaw,A[0]*a.size,b.x,b.z,b.yaw,B[0]*b.size),m=A[1]*a.size+B[1]*b.size;if(g.d>=m)continue;
+      const push=(m-g.d)*(all?1:clamp(dt*10,0,1)),ma=massOf(a),mb=massOf(b),wa=mb/(ma+mb);
+      a.x-=g.nx*push*wa;a.z-=g.nz*push*wa;b.x+=g.nx*push*(1-wa);b.z+=g.nz*push*(1-wa)}}
+}
+// nobody starts inside anybody else
+function settle(){for(let k=0;k<40;k++)separate(0,true);for(const a of animals){a.hx=a.x;a.hz=a.z;a.y=H(a.x,a.z);a.obj.position.set(a.x,a.y,a.z);a.obj.rotation.set(0,a.yaw,0)}}
+// keep the space round a point clear, for the menu and for a new start
+function clearAround(x,z,r){for(const a of animals){const dx=a.x-x,dz=a.z-z,d=Math.hypot(dx,dz);if(d>=r)continue;const k=(r+3)/(d||1);a.x=x+(d?dx*k:r+3);a.z=z+dz*k;a.state='idle';a.t=4}settle()}
 
 function killAnimal(a,hit){
   const v=V(Math.sin(a.yaw)*a.speed+(a.kx||0),0,Math.cos(a.yaw)*a.speed+(a.kz||0));
@@ -6022,7 +6042,7 @@ function flyer(name){const o=animated(name),clip=Object.values(o.userData.acts)[
 function updateAnimals(dt,P,night){
   for(let i=animals.length-1;i>=0;i--){
     const a=animals[i],S=a.S,dx=P.x-a.x,dz=P.z-a.z,d=Math.hypot(dx,dz);
-    const o=a.obj,far=OPT.low?170:300;o.visible=d<far;
+    const o=a.obj,far=OPT.low?170:300,gap=a.dead||d>30?d:gapTo(a);o.visible=d<far;
     a.near=d<90;
     if(a.dead){
       a.dead+=dt;a.t-=dt;
@@ -6059,7 +6079,7 @@ function updateAnimals(dt,P,night){
         if(a.t<=0&&d>notice*1.3){a.state='idle';a.hx=a.x;a.hz=a.z}
       }else if(a.state==='fight'){
         face(a,dx,dz,dt,3);
-        if(d<2.2+S.r&&a.cool<=0){a.cool=1.8;a.atk=.6;damagePlayer(S.dmg,S.name+' kicked you')}
+        if(gap<1.1&&a.cool<=0){a.cool=1.8;a.atk=.6;damagePlayer(S.dmg,S.name+' kicked you')}
         if(a.t<=0||d>9){a.state='flee';a.t=6}
       }else{a.tired=Math.max(0,(a.tired||0)-dt/8);wander()}
       if(S.beh==='bird'){          // a flamingo needs a short run-up before it lifts off
@@ -6068,8 +6088,8 @@ function updateAnimals(dt,P,night){
       const meal=animals.find(b=>b.dead&&b!==a&&b.meat>0&&Math.hypot(b.x-a.x,b.z-a.z)<60);
       if(a.state!=='chase'&&d<notice*(meal?.4:1)&&!P.safe){a.state='chase';a.t=9;voiceOf(a,1,120)}
       if(a.state==='chase'){
-        face(a,dx,dz,dt,2.6);target=d>2.2?S.run:0;
-        if(d<2.6&&a.cool<=0){a.cool=1.6;a.atk=.6;damagePlayer(S.dmg,'A lion got you');voiceOf(a,.8,60)}
+        face(a,dx,dz,dt,2.6);target=gap>.6?S.run:0;
+        if(gap<1.2&&a.cool<=0){a.cool=1.6;a.atk=.6;damagePlayer(S.dmg,'A lion got you');voiceOf(a,.8,60)}
         if(a.t<=0||d>55||P.safe){a.state='idle';a.t=4}
       }else if(meal){
         const mx=meal.x-a.x,mz=meal.z-a.z,md=Math.hypot(mx,mz);face(a,mx,mz,dt,2);
@@ -6079,13 +6099,13 @@ function updateAnimals(dt,P,night){
       if(a.state!=='chase'&&a.state!=='warn'&&d<notice&&d>8){a.state='warn';a.t=2.5;voiceOf(a,.9,80)}
       if(a.state!=='chase'&&d<9*Math.max(.55,stealth)){a.state='chase';a.t=5;voiceOf(a,1,90)}
       if(a.state==='warn'){face(a,dx,dz,dt,1.5);if(a.t<=0){a.state='idle';a.t=3}}
-      else if(a.state==='chase'){face(a,dx,dz,dt,1.4);target=S.run;
-        if(d<S.r+1.3&&a.cool<=0){a.cool=2;a.atk=.6;damagePlayer(S.dmg,'The '+S.name.toLowerCase()+' hit you');P.shove=a.yaw}
+      else if(a.state==='chase'){face(a,dx,dz,dt,1.4);target=gap>.3?S.run:0;
+        if(gap<.8&&a.cool<=0){a.cool=2;a.atk=.6;damagePlayer(S.dmg,'The '+S.name.toLowerCase()+' hit you');P.shove=a.yaw}
         if(a.t<=0||d>30){a.state='idle';a.t=5}}
       else wander();
     }else if(S.beh==='ambush'){
-      if(a.state==='chase'){face(a,dx,dz,dt,3);target=d>1.8?S.run:0;
-        if(d<2.4&&a.cool<=0){a.cool=2.2;a.atk=.6;damagePlayer(S.dmg,'A crocodile snapped you');voiceOf(a,1,60)}
+      if(a.state==='chase'){face(a,dx,dz,dt,3);target=gap>.3?S.run:0;
+        if(gap<.9&&a.cool<=0){a.cool=2.2;a.atk=.6;damagePlayer(S.dmg,'A crocodile snapped you');voiceOf(a,1,60)}
         if(a.t<=0||d>16){a.state='idle';a.t=3}}
       else if(d<7&&P.y<.9){a.state='chase';a.t=5;voiceOf(a,1,60);play('splash1',.8)}
       else{if(a.t<=0){a.t=rr(8,20);a.state=rnd()<.25?'walk':'idle';a.wy=rnd()*TAU}if(a.state==='walk'){face(a,Math.sin(a.wy),Math.cos(a.wy),dt,.5);target=S.walk}
@@ -6245,14 +6265,14 @@ function bite(){
   let best=null,bd=1e9;
   for(const a of animals){if(a.dead||a.fly>.25)continue;const dx=a.x-P.x,dz=a.z-P.z,d=Math.hypot(dx,dz);
     let ang=Math.atan2(dx,dz)-P.yaw;ang=Math.atan2(Math.sin(ang),Math.cos(ang));
-    if(d<1.9+a.S.r+(fast?.9:0)&&Math.abs(ang)<1.2&&d<bd){best=a;bd=d}}
+    if(gapTo(a)<1.4+(fast?.9:0)&&Math.abs(ang)<1.3&&d<bd){best=a;bd=d}}
   if(best){const crit=Math.random()<CRIT.chance,dmg=stats().dmg*(fast?2.6:1)*(crit?CRIT.mult:1);play('punch2',.7,.9);
     if(crit){play('punch3',.9,.7);showCrit(best,Math.round(dmg))}const power=fast?Math.max(7,P.speed*.7):3.5;
     hurtAnimal(best,dmg,V(Math.sin(P.yaw)*power,0,Math.cos(P.yaw)*power));if(best.dead)onKill(best)}
 }
 function pounce(){if(P.jump>0||P.sta<12||P.dead)return;P.jump=.001;P.sta-=12;P.bit=false;P.speed=Math.max(P.speed,9)+6;play('whoosh1',.5,.8)}
 
-const nearCarcass=()=>animals.find(a=>a.dead>1&&a.meat>0&&Math.hypot(a.x-P.x,a.z-P.z)<1.8+a.S.r);
+const nearCarcass=()=>animals.find(a=>a.dead>1&&a.meat>0&&Math.hypot(a.x-P.x,a.z-P.z)<1.8+a.S.r*a.size);
 function nearWater(){for(const d of [0,1.6,3]){if(H(P.x+Math.sin(P.yaw)*d,P.z+Math.cos(P.yaw)*d)<.12)return true}return false}
 
 let eatT=0,prompt='';
@@ -6283,11 +6303,11 @@ function updatePlayer(dt){
   let nx=P.x+Math.sin(P.yaw)*P.speed*dt,nz=P.z+Math.cos(P.yaw)*P.speed*dt;
   if(P.shove!=null){nx+=Math.sin(P.shove)*3;nz+=Math.cos(P.shove)*3;P.shove=null}
   if(!P.dead){P.x=clamp(nx,-WORLD,WORLD);P.z=clamp(nz,-WORLD,WORLD);collide(P,.4)}
-  for(const a of animals){if(a.dead||a.fly>.3||a.S.r<.5)continue;const dx=P.x-a.x,dz=P.z-a.z,d=Math.hypot(dx,dz),m=a.S.r*.8;if(d<m&&d>.01){P.x=a.x+dx/d*m;P.z=a.z+dz/d*m}}
+  for(const a of animals){if(a.dead||a.fly>.3||a.S.r<.5||Math.abs(a.x-P.x)>8||Math.abs(a.z-P.z)>8)continue;const B=BODY[a.type],g=bodyGap(P.x,P.z,P.yaw,CAT[0],a.x,a.z,a.yaw,B[0]*a.size),m=CAT[1]+B[1]*a.size;if(g.d<m){P.x-=g.nx*(m-g.d);P.z-=g.nz*(m-g.d)}}
   let hop=0;
   if(P.jump>0){P.jump+=dt;hop=Math.sin(clamp(P.jump/.6,0,1)*PI)*1.25;
     const n=P.speed*.5*dt;if(!P.dead){P.x=clamp(P.x+Math.sin(P.yaw)*n,-WORLD,WORLD);P.z=clamp(P.z+Math.cos(P.yaw)*n,-WORLD,WORLD)}
-    if(!P.bit&&P.jump>.18&&animals.some(a=>!a.dead&&Math.hypot(a.x-P.x,a.z-P.z)<1.3+a.S.r)){P.bit=true;P.cool=0;bite()}
+    if(!P.bit&&P.jump>.18&&animals.some(a=>!a.dead&&gapTo(a)<.8)){P.bit=true;P.cool=0;bite()}
     if(P.jump>.6){P.jump=0;play('sand1',.5)}}
   P.y=Math.max(H(P.x,P.z),-.55);
   P.cool-=dt;if(P.atk>0)P.atk-=dt;
@@ -6352,7 +6372,8 @@ const touch={x:0,y:0,run:false,sneak:false,eat:false};
 let msgT=0,mutedAt=0;
 function say(text,sec){$('msg').textContent=text;msgT=sec||2.5;$('msg').style.opacity=1}
 const show=(id,on)=>$(id).classList.toggle('on',on);
-function setMode(m){mode=m;show('menu',m==='menu');show('hud',m!=='menu'&&m!=='load');show('pause',m==='pause');show('map',m==='map');show('ups',m==='ups');show('dead',m==='dead');show('win',m==='win');
+function setMode(m){
+  if(m==='menu')clearAround(P.x,P.z,22);mode=m;show('menu',m==='menu');show('hud',m!=='menu'&&m!=='load');show('pause',m==='pause');show('map',m==='map');show('ups',m==='ups');show('dead',m==='dead');show('win',m==='win');
   if(m!=='play'){for(const k in keys)keys[k]=false;if(document.pointerLockElement)document.exitPointerLock()}
   if(m==='map')drawMap();if(m==='ups')drawUps()}
 function drawUps(){

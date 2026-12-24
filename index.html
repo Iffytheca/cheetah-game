@@ -243,7 +243,7 @@ body.touch #badges .box{width:96%;max-width:96%}body.touch #blist{grid-template-
   <div class="row" id="opts"><label class="row">Sounds <input type="range" id="vol2" min="0" max="100" value="35"></label><label class="row">Music <input type="range" id="mus2" min="0" max="100" value="60"></label>
   <label class="row chk"><input type="checkbox" id="low"> Low graphics</label><button class="song" id="song2"></button></div>
   <details><summary>How to play</summary><div>Hunt what each land asks for. Stalk in tall grass, sprint, then pounce. Watch your food, water and stamina. Meat-eaters (lions, leopards, hyenas, crocodiles, snakes) are not food unless you are starving. The Misty Highlands lie in the south-west. From level 3 a mate calls: follow the pink dot, hunt together, and let your cubs eat.</div><div class="tp">Left thumb moves. Drag the right side to look around. Tap Sprint or Stalk to switch it on and off. Eat or Drink appears when you are next to food or water.</div><div class="kb"><div class="keys"><div><kbd>WASD</kbd>move</div><div><kbd>Mouse</kbd>look</div><div><kbd>Shift</kbd>sprint</div><div><kbd>C</kbd>stalk</div><div><kbd>Space</kbd>pounce</div><div><kbd>Click</kbd>bite (some hits are critical)</div><div><kbd>E</kbd>eat / drink (hold)</div><div><kbd>R</kbd>purr</div><div><kbd>M</kbd>map</div><div><kbd>U</kbd>upgrades</div><div><kbd>G</kbd>daily reward</div><div><kbd>Esc</kbd>pause</div></div></div></details>
-  <details><summary>Credits</summary><div>Animal calls: iNaturalist recordists via iNatSounds (CC BY / BY-NC); hyena and meerkat from DCASE 2022 Task 5 (CC BY 4.0). 3D models via Sketchfab / Objaverse: Cheetah, Gazelle, Warthog, Wildebeest by hendrikReyneke; Hippo by monoganog (CC BY-NC-SA 4.0); Rhino by Yapoco; Giraffe by Kapi777; Monkey by animated3d.us; Meerkat by nebulousflynn; Flamingo by muppe5; Cobra by shriansh.goel; Eagle by Asim3d; Crocodile by planeta-elefante; walk motion from opiats and GremorySaiyan (CC BY 4.0). Black-fronted Duiker by Memento, National Museum of Nature and Science (CC BY 4.0). Lioness, African Wild Ass, Oryx (mehdi_beigi), Leopard by hendrikReyneke (CC BY 4.0). Spotted Hyena, Zebra by Kapi777, Elephant by Nyilonelycompany, Buffalo by WildMesh 3D (CC BY-NC 4.0). Music: Tribal by Of Far Different Nature (CC0) and Theme of Agrual by Matthew Pablo (CC BY 3.0), both from OpenGameArt</div></details>
+  <details><summary>Credits</summary><div>Animal calls: iNaturalist recordists via iNatSounds (CC BY / BY-NC); hyena and meerkat from DCASE 2022 Task 5 (CC BY 4.0). 3D models via Sketchfab / Objaverse: Cheetah, Gazelle, Warthog, Wildebeest by hendrikReyneke; Hippo by monoganog (CC BY-NC-SA 4.0); Rhino by Yapoco; Giraffe by Kapi777; Monkey by animated3d.us; Meerkat by nebulousflynn; Flamingo by muppe5; Cobra by shriansh.goel; Eagle by Asim3d; Crocodile by planeta-elefante; walk motion from opiats and GremorySaiyan (CC BY 4.0). Lion by Poly by Google (CC BY 3.0). Mossy old tree log by julianmalik (CC BY 4.0). Black-fronted Duiker by Memento, National Museum of Nature and Science (CC BY 4.0). Lioness, African Wild Ass, Oryx (mehdi_beigi), Leopard by hendrikReyneke (CC BY 4.0). Spotted Hyena, Zebra by Kapi777, Elephant by Nyilonelycompany, Buffalo by WildMesh 3D (CC BY-NC 4.0). Music: Tribal by Of Far Different Nature (CC0) and Theme of Agrual by Matthew Pablo (CC BY 3.0), both from OpenGameArt</div></details>
 </div></div>
 <div id="hud" class="scr">
   <div id="flash"></div>
@@ -276,7 +276,7 @@ body.touch #badges .box{width:96%;max-width:96%}body.touch #blist{grid-template-
 <div id="dead" class="scr panel"><div class="box"><h2>Your cheetah fell</h2><p id="why"></p><p>Your level and hunts are kept.</p><button id="again" class="big">Back to the plains</button></div></div>
 <div id="win" class="scr panel"><div class="box"><button class="x" id="wx">X</button><h2>Ruler of the Savanna</h2><p>You hunted in all five lands. The savanna is yours.</p><button id="keep" class="big">Keep roaming</button></div></div>
 
-<script src="assets.js?v=e27f1609"></script>
+<script src="assets.js?v=65fb79dd"></script>
 <script>
 /**
  * @license
@@ -5894,7 +5894,7 @@ function grassMat(src){
 function addSolid(x,z,r){const s={x,z,r};for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const k=gkey(x+i*16,z+j*16);(solidGrid.get(k)||solidGrid.set(k,[]).get(k)).push(s)}}
 
 function buildPlants(){
-  Object.assign(SIZE,{Rock_1:.9,Rock_3:1,Rock_5:1,WoodLog:.5,Lilypad:.06,tuft:.8,flower:.55});
+  Object.assign(SIZE,{Rock_1:.9,Rock_3:1,Rock_5:1,WoodLog:.62,Lilypad:.06,tuft:.8,flower:.55});
   buildFlora();
   const S={};const put=(n,x,z,s,sink)=>(S[n]||(S[n]=[])).push({x,z,y:H(x,z)-(sink||0),s,r:rnd()*TAU});
   // land by land: [model, count, minScale, maxScale, trunkRadius]
@@ -5921,9 +5921,9 @@ function buildPlants(){
     // boulders sink a little into the ground
     if(n.startsWith('Rock'))for(const s of S[n])s.y=H(s.x,s.z)-prepped(n).h*s.s*.18;
     const tree=/acacia|baobab|fig|snag/.test(n);
-    const opt={cast:tree||/bush/.test(n)||n.startsWith('Rock'),reach:tree?620:n.startsWith('Rock')?420:n==='flower'?90:220};
+    const opt={cast:tree||/bush/.test(n)||n.startsWith('Rock')||n==='WoodLog',reach:tree?620:n.startsWith('Rock')?420:n==='flower'?90:220};
     if(n.startsWith('Rock'))opt.mat=()=>texMat('rock',n==='Rock_5'?[1.5,1.15,.85]:[1.3,1.15,1],.35);
-    else if(n==='WoodLog')opt.mat=()=>texMat('bark_dead',[1.2,1,.8],1);
+    else if(n==='WoodLog')opt.mat=m=>{const c=m.clone();c.color.setRGB(1.9,1.75,1.6);return c};   // the scan is dark: lift it
     else if(n==='tuft'){opt.mat=m=>{const g=grassMat(m);g.color.setRGB(.42,.36,.1);return g};opt.grass=true}
     else if(n==='flower')opt.grass=true;
     scatter(n,S[n],opt);
@@ -6532,12 +6532,25 @@ function coatMaterial(src,coat){
        diffuseColor.rgb=mix(diffuseColor.rgb,plain,max(spot,.35)*(1.-head));
        #endif
        #ifdef KSTRIPES
-       float warp=kn(u*11.)*2.-1.;
-       float ridge=smoothstep(.6,.74,p.y);
-       float spine=ridge*smoothstep(.1,.45,sin((p.x-.5)*KSIZE.x/KSIZE.y*78.+warp*1.6))*(1.-smoothstep(.24,.46,abs(p.x-.5)));
-       float blot=smoothstep(.54,.60,kn(u*vec3(8.,11.,6.)+vec3(warp*.8)))*smoothstep(.34,.48,p.y);
-       float dark=max(spine,blot)*(1.-head)*(1.-smoothstep(.25,.6,vTail));
-       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.016,.011,.007),dark*.92);
+       // a king cheetah: three black stripes down the back, and spots run together into ragged diagonal blotches
+       float fur=kn(u*vec3(95.,95.,28.))-.5;                       // hairs break every edge
+       vec3 q=u+vec3(0.,0.,0.)+.085*(vec3(kn(u*9.),kn(u*9.+7.),kn(u*9.+13.))-.5);
+       float across=(p.x-.5)*KSIZE.x/KSIZE.y;
+       float top=smoothstep(.56,.7,p.y)*(1.-smoothstep(.76,.84,p.z));
+       float line=0.;
+       for(int i=-1;i<2;i++){float c=float(i)*.07+(kn(vec3(q.z*13.,float(i)*3.,0.))-.5)*.03;
+         line=max(line,1.-smoothstep(.012,.024,abs(across-c)+fur*.016));}
+       float spine=line*top;
+       // the blotches are the coat's own spots grown until they run together, so their edges stay furry
+       vec3 st=vec3(q.x*9.,(q.y+q.z*.55)*13.,(q.z-q.y*.35)*6.);    // long, leaning streaks
+       float n=kn(st)*.7+kn(st*2.3+5.)*.3;
+       float grow=smoothstep(.44,.78,n)*smoothstep(.34,.55,p.y)*(1.-smoothstep(.72,.82,p.z))*(1.-head)*(1.-smoothstep(.25,.6,vTail));
+       vec3 ink=diffuseColor.rgb;float low=dot(ink,vec3(.3,.6,.1));
+       for(int i=0;i<16;i++){float a=float(i)*2.4,r=(.003+.021*sqrt((float(i)+.5)/16.))*grow;
+         vec3 c=texture2D(map,vUv+vec2(cos(a),sin(a))*r).rgb;float l=dot(c,vec3(.3,.6,.1));
+         if(l<low){low=l;ink=c;}}
+       diffuseColor.rgb=mix(diffuseColor.rgb,ink*.88,step(.001,grow));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.028,.018,.01)*(.8+1.1*(fur+.5)),spine*(1.-head)*(1.-smoothstep(.25,.6,vTail))*.93);
        #endif
       }`);
     s.fragmentShader=(coat==='king'?'#define KSTRIPES\n':'#define KPLAIN\n')+s.fragmentShader.replace(/KMIN/g,m.userData.min).replace(/KSIZE/g,m.userData.size);
@@ -7051,24 +7064,52 @@ function famSpot(){
   return[120,-160];
 }
 const compass=(x,z)=>{const ns=z-P.z<-40?'north':z-P.z>40?'south':'',ew=x-P.x>40?'east':x-P.x<-40?'west':'';return ns&&ew?ns+'-'+ew:ns||ew||'close by'};
-function famCheetah(size,cub,coat){
-  const obj=creature('cheetah');
-  obj.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;
-    if(cub){               // a young cheetah wears a long smoke-grey mantle down its back over darker fur
-      if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox,s=b.getSize(new THREE.Vector3()),f=n=>n.toFixed(5);
-      const m=o.material.clone();m.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vB;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;');
-        sh.fragmentShader='varying vec3 vB;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-          {vec3 p=(vB-vec3(${f(b.min.x)},${f(b.min.y)},${f(b.min.z)}))/vec3(${f(s.x)},${f(s.y)},${f(s.z)});
-           float fur=fract(sin(dot(floor(vB*220./${f(s.y)}),vec3(127.1,311.7,74.7)))*43758.5453);
-           float back=smoothstep(.56,.76,p.y+(fur-.5)*.12)*(1.-smoothstep(.74,.86,p.z));
-           float l=dot(diffuseColor.rgb,vec3(.3,.6,.1));
-           diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.62,.6,.6),vec3(.36,.36,.38)*(.55+l+.35*fur),back*.85);}`)};
-      m.customProgramCacheKey=()=>'cub';o.material=m}
-    else if(coat)o.material=coatMaterial(o.material,coat)});
-  if(cub){const rig=obj.userData.rig,h=rig&&rig.b&&rig.b.head;const bone=h&&(h.isBone?h:null);if(bone)bone.scale.setScalar(1.3)}
-  obj.scale.setScalar(size);scene.add(obj);
-  return {obj,x:P.x,z:P.z,yaw:P.yaw,speed:0,size,still:0};
+// the cheetah's skin as a cub wears it: a thick smoke-grey mantle from crown to tail, dark belly, spotted sides.
+// lift>0 draws one more layer of hair standing off the body, so the mantle is really fluffy
+function cubMaterial(src,geo,lift){
+  if(!geo.boundingBox)geo.computeBoundingBox();const b=geo.boundingBox,s=b.getSize(new THREE.Vector3()),f=n=>n.toFixed(6);
+  const m=src.clone();m.side=THREE.FrontSide;
+  m.onBeforeCompile=sh=>{
+    sh.vertexShader='varying vec3 vB;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      vB=(position-vec3(${f(b.min.x)},${f(b.min.y)},${f(b.min.z)}))/${f(s.y)};
+      {float hi=smoothstep(.55,.8,vB.y);transformed+=normal*${lift.toFixed(3)}*${f(s.y)}*(.35+.65*hi);
+       transformed.y+=${lift.toFixed(3)}*${f(s.y)}*.5*hi;}`);
+    sh.fragmentShader=`varying vec3 vB;
+      float ch(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
+      float cn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        return mix(mix(mix(ch(i),ch(i+vec3(1,0,0)),f.x),mix(ch(i+vec3(0,1,0)),ch(i+vec3(1,1,0)),f.x),f.y),
+                   mix(mix(ch(i+vec3(0,0,1)),ch(i+vec3(1,0,1)),f.x),mix(ch(i+vec3(0,1,1)),ch(i+vec3(1,1,1)),f.x),f.y),f.z);}
+      `+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      {float len=${f(s.z/s.y)},z=vB.z/len;
+       float tuft=cn(vB*vec3(34.,34.,14.)),hair=cn(vB*vec3(150.,150.,45.));
+       float face=smoothstep(.79,.86,z);                                   // eyes, nose and tear marks stay clear
+       float mantle=smoothstep(.62,.82,vB.y+(tuft-.5)*.22)*(1.-face);
+       vec3 coat=diffuseColor.rgb*vec3(.72,.64,.55);
+       float by=vB.y+(tuft-.5)*.12;
+       coat*=1.-.72*smoothstep(.32,.42,by)*(1.-smoothstep(.5,.64,by));      // dark belly, as cubs have
+       vec3 grey=vec3(.13,.12,.11)*(.35+1.3*hair);
+       grey=mix(grey,diffuseColor.rgb*.55,.28);
+       diffuseColor.rgb=mix(mix(coat,diffuseColor.rgb,face),grey,mantle);
+       ${lift>0?`if(hair*.7+tuft*.3<${(.5+lift*5).toFixed(3)}||mantle<.35)discard;diffuseColor.rgb*=${(1+lift*7).toFixed(2)};`:''}
+      }`);
+  };
+  m.customProgramCacheKey=()=>'cub'+lift+'_'+f(s.y);return m;
 }
+function famCheetah(size,cub,coat){
+  const obj=creature('cheetah'),meshes=[];
+  obj.traverse(o=>{if(o.isMesh)meshes.push(o)});
+  for(const o of meshes){o.castShadow=true;
+    if(cub){const src=o.material;o.material=cubMaterial(src,o.geometry,0);
+      for(let i=1;i<=(PHONE?3:5);i++){const lift=i*(PHONE?.009:.0055);
+        const l=o.isSkinnedMesh?new THREE.SkinnedMesh(o.geometry,cubMaterial(src,o.geometry,lift)):new THREE.Mesh(o.geometry,cubMaterial(src,o.geometry,lift));
+        if(o.isSkinnedMesh)l.bind(o.skeleton,o.bindMatrix);l.position.copy(o.position);l.quaternion.copy(o.quaternion);l.scale.copy(o.scale);l.frustumCulled=o.frustumCulled;o.parent.add(l)}}
+    else if(coat)o.material=coatMaterial(o.material,coat)}
+  // a cub is short and round, with a head too big for it
+  if(cub){const h=obj.userData.rig.b.head;if(h&&h.isBone)h.scale.setScalar(1.55)}
+  scene.add(obj);
+  const c={obj,x:P.x,z:P.z,yaw:P.yaw,speed:0,size,still:0,cub};famSize(c,size);return c;
+}
+function famSize(c,s){c.size=s;if(c.cub){const young=clamp((.8-s)/.4,0,1);c.obj.scale.set(s*(1+.08*young),s*(1-.18*young),s*(1-.2*young))}else c.obj.scale.setScalar(s)}
 function famClear(){for(const c of [FAM.mate,...FAM.cubs])if(c)scene.remove(c.obj);FAM.mate=null;FAM.cubs=[]}
 const cubSize=()=>fam().stage>=4?.78:.4+.22*Math.min(1,fam().fed/FAM_MEAT);
 // build whoever should be standing in the world for the saved stage
@@ -7120,7 +7161,7 @@ function updateFamily(dt){
         const bite=Math.min(meal.meat,3*dt);meal.meat-=bite;
         if(F.stage===3){F.fed+=bite;if(F.fed>=FAM_MEAT){F.stage=4;play('levelup',.8);say('Your cubs are grown. You raised them!',5);save()}}}}
     else famWalk(c,P.x-sx*(i*.9-.2)-cz*(2+i*.35),P.z-cz*(i*.9-.2)+sx*(2+i*.35),dt,{stop:.6});
-    const s=cubSize();if(Math.abs(c.size-s)>.005){c.size=s;c.obj.scale.setScalar(s)}
+    const s=cubSize();if(Math.abs(c.size-s)>.005)famSize(c,s);
     famPose(c,dt,eat)});
 }
 // the line about the family in the goal list
@@ -7176,7 +7217,7 @@ if(location.protocol==='https:'&&location.hostname.endsWith('github.io')&&naviga
           const w=Math.max(h*(type==='croc'?9:type==='cheetah'?2.3:2),.9)*.55,a=(W/cols)/rowH,cam=new THREE.OrthographicCamera(-w,w,w/a,-w/a,.1,200);
           cam.position.set(60*Math.cos(az),h*.5+60*Math.abs(Math.sin(az))*.2,60*Math.sin(az));if(az>=9)cam.position.set(0,60,.01);cam.lookAt(0,h*.5,0);r.setViewport(c*W/cols,H_-(j+1)*rowH,W/cols,rowH);r.setScissor(c*W/cols,H_-(j+1)*rowH,W/cols,rowH);r.setClearColor(j%2?0x8899aa:0x9aabbc);r.clear();r.render(sc,cam)}
         out.push(type+(rig?' legs '+rig.b.legs.length:''))});return out.join(', ')};
-    window.CH={FAM,SP,badges:()=>B,BADGES,sim:(a,dt,p)=>simRagdoll(a.body,dt,p),make:(...a)=>makeAnimal(...a),creature,animate,prepped,film,H,updateTags,stop:()=>{cancelAnimationFrame(window.__raf);window.__stopped=true},hurt:(a,n,vx,vz)=>hurtAnimal(a,n,{x:vx,z:vz}),P,animals,step,keys,setCoat,startGame,bite,setMode,get mode(){return mode},renderer,scene,camera,SNDBUF:()=>SNDBUF,tp(x,z){P.x=x;P.z=z},setClock(c){clock=c}};
+    window.CH={FAM,famLoad,SP,badges:()=>B,BADGES,sim:(a,dt,p)=>simRagdoll(a.body,dt,p),make:(...a)=>makeAnimal(...a),creature,animate,prepped,film,H,updateTags,stop:()=>{cancelAnimationFrame(window.__raf);window.__stopped=true},hurt:(a,n,vx,vz)=>hurtAnimal(a,n,{x:vx,z:vz}),P,animals,step,keys,setCoat,startGame,bite,setMode,get mode(){return mode},renderer,scene,camera,SNDBUF:()=>SNDBUF,tp(x,z){P.x=x;P.z=z},setClock(c){clock=c}};
   }catch(e){console.error(e);$('ltxt').textContent='Could not start the 3D game: '+e.message}
 })();
 

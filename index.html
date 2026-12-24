@@ -6701,9 +6701,9 @@ function updateHUD(dt){
   const st=stats();
   const bar=(id,v,max)=>{const e=$(id),r=clamp(v/max,0,1);e.style.width=r*100+'%';const row=e.parentNode.parentNode,n=row.querySelector('b');if(n){n.textContent=id==='bhp'?Math.ceil(v)+' / '+Math.round(max):Math.ceil(r*100);row.classList.toggle('low',r<.25)}
     if(id==='bhp')$('bhpt').style.width=r*100+'%'};
-  bar('bhp',P.hp,st.hp);bar('bsta',P.sta,st.sta);bar('bfood',P.food,100);bar('bwater',P.water,100);bar('bxp',P.xp,xpNeed(P.level));
+  bar('bhp',P.hp,st.hp);bar('bsta',P.sta,st.sta);bar('bfood',P.food,100);bar('bwater',P.water,100);bar('bxp',P.level<30?P.xp:1,P.level<30?xpNeed(P.level):1);
   const pts=upPoints(),ub=$('ubtn'),badge=ub.lastElementChild,bt=pts>0?''+pts:'';if(badge.textContent!==bt){badge.textContent=bt;ub.classList.toggle('ready',pts>0)}
-  $('lvl').textContent='Level '+P.level;$('xpt').textContent=Math.floor(P.xp)+' / '+xpNeed(P.level)+' XP';
+  $('lvl').textContent='Level '+P.level;$('xpt').textContent=P.level<30?Math.floor(P.xp)+' / '+xpNeed(P.level)+' XP':'Top level';
   const l=landAt(P.x,P.z);$('land').textContent=LANDS[l].name;
   const g=LANDS.map((L,i)=>{if(L.extra){const k=L.extra.filter(t=>P.kills[t]).length,done=k===2;
       return '<li class="'+(done?'done ':'')+(i===l?'here':'')+'"><p><span>'+L.name+'</span><em>'+(done?'\u2713 ':'')+k+'/2 kings</em></p><div class="track"><i style="width:'+k*50+'%"></i></div></li>'}
